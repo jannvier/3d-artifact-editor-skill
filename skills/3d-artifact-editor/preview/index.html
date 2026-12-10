@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<title>3D Artifact Editor · local preview</title>
+<!-- Minimal local runner for the .dc.html template: fills {{holes}}, sc-for, sc-if and events so the editor can be previewed outside Claude artifacts. -->
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>html,body{margin:0;height:100%}#app{width:100%;height:100%}</style></head>
+<body><div id="app"></div>
+<script>
+window.__errs=[]; window.addEventListener('error', e=>window.__errs.push(String(e.message)));
+class DCLogic{constructor(p){this.props=p||{}} setState(o){Object.assign(this.state,o); window.__render();} forceUpdate(){window.__render();}}
+const EV={onClick:'click',onChange:'input',onPointerDown:'pointerdown',onPointerMove:'pointermove',onPointerUp:'pointerup',onPointerCancel:'pointercancel',onWheel:'wheel'};
+const SVG='http://www.w3.org/2000/svg';
+(async()=>{
+  const file=new URLSearchParams(location.search).get('file')||'../templates/Main.dc.html';
+  const txt=await (await fetch(file)).text();
+  const doc=new DOMParser().parseFromString(txt,'text/html');
+  const xdc=doc.querySelector('x-dc');
+  const helmet=xdc.querySelector('helmet'); const st=document.createElement('style'); st.textContent=helmet.querySelector('style').textContent; document.head.appendChild(st); helmet.remove();
+  const code=doc.querySelector('script[data-dc-script]').textContent;
+  const Component=new Function('DCLogic', code+'\nreturn Component;')(DCLogic);
+  const c=new Component({}); window.__c=c;
+  let canvasEl=null;
+  const look=(path,scope)=>{path=path.trim(); if(path==='true')return true; if(path==='false')return false; return path.split('.').reduce((o,k)=>o==null?undefined:o[k],scope);};
+  const interp=(s,scope)=>s.replace(/\{\{\s*([^}]+?)\s*\}\}/g,(m,p)=>{const v=look(p,scope);return v==null?'':String(v);});
+  function build(node,scope,parent,svg){
+    if(node.nodeType===3){parent.appendChild(document.createTextNode(interp(node.textContent,scope)));return;}
+    if(node.nodeType!==1)return;
+    const tag=node.tagName.toLowerCase();
+    if(tag==='sc-for'){const list=look(node.getAttribute('list').replace(/[{}]/g,''),scope)||[];const as=node.getAttribute('as');list.forEach((it,i)=>{const sc=Object.assign({},scope,{[as]:it,$index:i});node.childNodes.forEach(ch=>build(ch,sc,parent,svg));});return;}
+    if(tag==='sc-if'){if(look(node.getAttribute('value').replace(/[{}]/g,''),scope))node.childNodes.forEach(ch=>build(ch,scope,parent,svg));return;}
+    const isSvg=svg||tag==='svg';
+    let el;
+    if(tag==='canvas'&&node.hasAttribute('data-buroid-gl')){el=canvasEl||(canvasEl=document.createElement('canvas'));}
+    else el=isSvg?document.createElementNS(SVG,tag):document.createElement(tag);
+    for(const a of node.attributes){
+      const whole=a.value.match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+      const v=whole?look(whole[1],scope):interp(a.value,scope);
+      if(a.name.startsWith('on')){const key=Object.keys(EV).find(k=>k.toLowerCase()===a.name);if(key&&typeof v==='function'){el['__'+key]&&el.removeEventListener(EV[key],el['__'+key]);el['__'+key]=v;el.addEventListener(EV[key],v);}continue;}
+      if(a.name==='ref'){if(typeof v==='function')v(el);continue;}
+      if(a.name==='disabled'){el.disabled=!!v;continue;}
+      if(a.name==='value'&&!isSvg){el.value=v;continue;}
+      el.setAttribute(a.name,v==null?'':v);
+    }
+    node.childNodes.forEach(ch=>build(ch,scope,el,isSvg));
+    parent.appendChild(el);
+  }
+  window.__render=()=>{const vals=c.renderVals();const app=document.getElementById('app');const frag=document.createDocumentFragment();xdc.childNodes.forEach(ch=>build(ch,vals,frag,false));app.replaceChildren(frag);};
+  window.__render(); c.componentDidMount(); window.__ready=true;
+})().catch(e=>window.__errs.push(String(e&&e.stack||e)));
+</script></body></html>

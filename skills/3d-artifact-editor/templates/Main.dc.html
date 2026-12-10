@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>편집 바 예시</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Helvetica,"Apple SD Gothic Neo","Nanum Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:Helvetica,"Apple SD Gothic Neo","Nanum Gothic",sans-serif}
+button{cursor:pointer}
+button:disabled{opacity:.3;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;padding:0;border:none;outline:none;cursor:pointer;background-color:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:20px;background:transparent;border:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:3px;border:none;border-radius:50%;background:currentColor;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-track{height:4px;background:transparent;border:none}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:currentColor;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+input[type=range]:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+.split:hover .bar,.split:active .bar{background:rgba(255,255,255,0.55) !important;opacity:1 !important}
+.ib:hover:not(:disabled){background:rgba(127,127,127,0.18) !important}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+  <div style="{{viewStyle}}">
+    <div onPointerDown="{{vDown}}" onPointerMove="{{vMove}}" onPointerUp="{{vUp}}" onPointerCancel="{{vUp}}" onWheel="{{vWheel}}" style="{{layerStyle}}">
+      <canvas data-buroid-gl="1" ref="{{setCanvas}}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+    </div>
+
+    <div style="{{hudFrame}}">
+      <sc-if value="{{showGuide}}" hint-placeholder-val="{{ false }}">
+        <div style="{{guideStyle}}"></div>
+      </sc-if>
+      <sc-if value="{{glFail}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 12px; color: rgba(255,255,255,0.8)">{{txGlFail}}</div>
+      </sc-if>
+
+      <div style="position: absolute; top: 14px; left: 16px; font-family: Helvetica, 'Apple SD Gothic Neo', 'Nanum Gothic', sans-serif; font-size: 12px; {{hudC}}">{{engineLabel}}</div>
+
+      <div style="position: absolute; top: 10px; right: 10px; width: 112px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: auto">
+        <div aria-hidden="true" style="position: relative; width: 84px; height: 84px; border-radius: 50%; background: rgba(255,255,255,0.06)">
+          <div style="{{gizmoStyle}}">
+            <div style="position: absolute; left: 0; top: 0; width: 28px; height: 2px; margin-top: -1px; transform-origin: 0 50%; background: #e5484d"></div>
+            <div style="position: absolute; left: 0; top: 0; width: 28px; height: 2px; margin-top: -1px; transform-origin: 0 50%; transform: rotateY(90deg); background: #6ebe46"></div>
+            <div style="position: absolute; left: 0; top: 0; width: 28px; height: 2px; margin-top: -1px; transform-origin: 0 50%; transform: rotateZ(-90deg); background: #3d8bff"></div>
+            <div style="{{gzX}}">X</div>
+            <div style="{{gzY}}">Y</div>
+            <div style="{{gzZ}}">Z</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 3px">
+          <sc-for list="{{viewBtns}}" as="vb" hint-placeholder-count="5">
+            <button onClick="{{vb.pick}}" style="{{vb.style}}">{{vb.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="position: absolute; left: 14px; bottom: 12px; font-size: 11px; {{hudB}}">{{txHelp}}</div>
+      <sc-if value="{{showTitle}}" hint-placeholder-val="{{ true }}">
+        <div style="position: absolute; right: 18px; bottom: 10px; font-family: Helvetica, sans-serif; font-size: 30px; letter-spacing: -0.03em; {{hudLogo}}">BUROID</div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div class="split" onPointerDown="{{sDown}}" onPointerMove="{{sMove}}" onPointerUp="{{sUp}}" onPointerCancel="{{sUp}}" style="{{splitStyle}}">
+    <div class="bar" style="{{barStyle}}"></div>
+  </div>
+
+  <div style="{{panelStyle}}">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="{{titleStyle}}">{{txProps}} <span style="font-size: 12px; {{subColor}}">{{txPropsSub}}</span></div>
+      <div style="display: flex; align-items: center; gap: 2px">
+        <button class="ib" onClick="{{toggleUi}}" aria-label="{{txSettings}}" title="{{txSettings}}" style="{{gearBtn}}">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill-rule="evenodd" d="M7.62 3.47 L7.81 1.49 L10.19 1.49 L10.38 3.47 L11.94 4.11 L13.47 2.85 L15.15 4.53 L13.89 6.06 L14.53 7.62 L16.51 7.81 L16.51 10.19 L14.53 10.38 L13.89 11.94 L15.15 13.47 L13.47 15.15 L11.94 13.89 L10.38 14.53 L10.19 16.51 L7.81 16.51 L7.62 14.53 L6.06 13.89 L4.53 15.15 L2.85 13.47 L4.11 11.94 L3.47 10.38 L1.49 10.19 L1.49 7.81 L3.47 7.62 L4.11 6.06 L2.85 4.53 L4.53 2.85 L6.06 4.11 Z M6.50 9.00 a2.50 2.50 0 1 0 5.00 0 a2.50 2.50 0 1 0 -5.00 0 Z" fill="currentColor"></path></svg>
+        </button>
+        <div aria-hidden="true" style="width: 10px"></div>
+        <button class="ib" onClick="{{reset}}" aria-label="{{txResetAll}}" title="{{txResetAll}}" style="{{iconBtn}}">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.6 9.6a5.5 5.5 0 1 0 1.7-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><path d="M2.9 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <div aria-hidden="true" style="width: 10px"></div>
+        <button class="ib" onClick="{{undo}}" disabled="{{noUndo}}" aria-label="실행 취소" title="실행 취소 (Undo)" style="{{iconBtn}}">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.6 2.9a.75.75 0 0 1 0 1.06L3.81 5.75H11a4.75 4.75 0 0 1 0 9.5H7.5a.75.75 0 0 1 0-1.5H11a3.25 3.25 0 0 0 0-6.5H3.81L5.6 9.04a.75.75 0 1 1-1.06 1.06L1.47 7.03a.75.75 0 0 1 0-1.06L4.54 2.9a.75.75 0 0 1 1.06 0Z" fill="currentColor"></path></svg>
+        </button>
+        <button class="ib" onClick="{{redo}}" disabled="{{noRedo}}" aria-label="다시 실행" title="다시 실행 (Redo)" style="{{iconBtn}}">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M12.4 2.9a.75.75 0 0 0 0 1.06l1.79 1.79H7a4.75 4.75 0 0 0 0 9.5h3.5a.75.75 0 0 0 0-1.5H7a3.25 3.25 0 0 1 0-6.5h7.19l-1.79 1.79a.75.75 0 1 0 1.06 1.06l3.07-3.07a.75.75 0 0 0 0-1.06L13.46 2.9a.75.75 0 0 0-1.06 0Z" fill="currentColor"></path></svg>
+        </button>
+        <div aria-hidden="true" style="width: 10px"></div>
+        <button class="ib" onClick="{{copy}}" style="{{copyBtn}}">{{copyLabel}}</button>
+      </div>
+    </div>
+
+
+
+    <div style="{{bodyStyle}}">
+      <div style="{{tabWrap}}">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="9">
+          <button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}<span style="{{t.enStyle}}">{{t.en}}</span></button>
+        </sc-for>
+      </div>
+
+      <div style="{{contentStyle}}">
+        <sc-if value="{{isTime}}" hint-placeholder-val="{{ false }}">
+          <div style="{{transportStyle}}">
+            <div style="display: flex; align-items: center; gap: 6px">
+              <button onClick="{{play}}" style="{{playStyle}}">{{playLabel}}</button>
+              <button onClick="{{rewind}}" style="{{btnSmall}}">{{txRewind}}</button>
+              <span style="margin-left: 4px; font-size: 11px; {{subColor}}">{{txTimeline}}</span>
+              <div style="margin-left: auto; font-size: 11px; font-variant-numeric: tabular-nums; {{subColor}}">{{frameInfo}}</div>
+            </div>
+            <label style="display: flex; flex-direction: column; font-size: 11px" aria-label="{{txTimeline}}">
+              <input type="range" min="0" max="1000" step="1" value="{{timeline}}" onChange="{{scrub}}" style="{{accentInput}}">
+            </label>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tabNote}}" hint-placeholder-val="{{ false }}">
+          <div style="{{noteStyle}}">{{tabNoteText}}</div>
+        </sc-if>
+
+        <sc-if value="{{hasOpts}}" hint-placeholder-val="{{ true }}">
+          <div style="{{cardStyle}}">
+            <sc-if value="{{cardTitles}}" hint-placeholder-val="{{ false }}">
+              <div style="{{cardTitle}}">{{txOptions}}</div>
+            </sc-if>
+            <sc-for list="{{colorRows}}" as="cr" hint-placeholder-count="1">
+              <div style="{{cr.itemStyle}}">
+                <div style="font-size: 12px"><span>{{cr.label}}</span> <span style="{{cr.enStyle}}">{{cr.sub}}</span></div>
+                <div style="{{cr.rowStyle}}">
+                  <sc-for list="{{cr.chips}}" as="ch" hint-placeholder-count="7">
+                    <button onClick="{{ch.pick}}" aria-label="{{ch.name}}" title="{{ch.name}}" style="{{ch.style}}"></button>
+                  </sc-for>
+                  <label style="{{cr.customStyle}}">{{cr.customLabel}}<input type="color" value="{{cr.hex}}" onChange="{{cr.pickCustom}}" style="width: 26px; height: 22px; border: none; padding: 0; background: none; cursor: pointer"></label>
+                </div>
+              </div>
+            </sc-for>
+            <div style="{{choiceGrid}}">
+              <sc-for list="{{choices}}" as="c" hint-placeholder-count="2">
+                <div style="{{c.itemStyle}}">
+                  <div style="{{c.headStyle}}"><span>{{c.label}}</span> <span style="{{c.enStyle}}">{{c.en}}</span></div>
+                  <div style="{{c.segStyle}}">
+                    <sc-for list="{{c.opts}}" as="o" hint-placeholder-count="3">
+                      <button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hasParams}}" hint-placeholder-val="{{ true }}">
+          <div style="{{cardStyle}}">
+            <sc-if value="{{cardTitles}}" hint-placeholder-val="{{ false }}">
+              <div style="{{cardTitle}}">{{txParams}}</div>
+            </sc-if>
+            <div style="{{sliderGrid}}">
+              <sc-for list="{{sliders}}" as="s" hint-placeholder-count="6">
+                <label style="{{s.itemStyle}}">
+                  <span style="{{s.headStyle}}">
+                    <span style="{{s.nameStyle}}">{{s.label}} <span style="{{s.enStyle}}">{{s.en}}</span></span>
+                    <span style="{{s.valStyle}}">{{s.readout}}</span>
+                  </span>
+                  <input type="range" min="{{s.min}}" max="{{s.max}}" step="1" value="{{s.value}}" onChange="{{s.change}}" style="{{s.inputStyle}}">
+                </label>
+              </sc-for>
+            </div>
+            <sc-for list="{{texts}}" as="tx" hint-placeholder-count="2">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px">
+                <span><span>{{tx.label}}</span> <span style="{{tx.enStyle}}">{{tx.en}}</span></span>
+                <input type="text" value="{{tx.value}}" onChange="{{tx.change}}" style="{{tx.inputStyle}}">
+              </label>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{copyFailed}}" hint-placeholder-val="{{ false }}">
+          <div style="{{summaryStyle}}">
+            <div>{{txCopyFail}}</div>
+            <div style="{{copyBox}}">{{copyText}}</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+
+  </div>
+
+  <sc-if value="{{uiOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="{{popStyle}}">
+      <div style="font-size: 11px; letter-spacing: 0.04em; {{subColor}}">{{uiTitle}}</div>
+      <sc-for list="{{uiChoices}}" as="c" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+          <div style="font-size: 12px">{{c.label}}</div>
+          <div style="{{c.segStyle}}">
+            <sc-for list="{{c.opts}}" as="o" hint-placeholder-count="2">
+              <button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":960}}'>
+class Component extends DCLogic {
+  bgFrag() {
+    return [
+      'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+      'float noise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);',
+      '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }',
+      'float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }',
+      'vec3 buroidBackground(vec2 uv, vec2 res, float time) {',
+      '  vec2 p = (uv - 0.5) * vec2(res.x / res.y, 1.0);',
+      '  float t = time * uFlow;',
+      '  vec2 q = p * (1.0 + uNoise * 6.0);',
+      '  vec2 w = vec2(fbm(q + t), fbm(q + vec2(5.2, 1.3) - t));',
+      '  float n = fbm(q + uWarp * 4.0 * w);',
+      '  float r = length(p - vec2(0.0, 0.1));',
+      '  float g = clamp(r * 1.1 + (n - 0.5) * uNoise * 1.2, 0.0, 1.0);',
+      '  vec3 c = mix(uColorA, uColorB, g);',
+      '  c *= 1.0 - uVignette * smoothstep(0.3, 1.1, r);',
+      '  c += (hash(uv * res + fract(time) * 91.0) - 0.5) * uGrain * 0.18;',
+      '  return c;',
+      '}'
+    ].join('\n');
+  }
+  constructor(p) {
+    super(p);
+    const pct = (v) => v + '%';
+    const deg = (v) => v + '°';
+    const mul = (v) => (v / 100).toFixed(2) + '×';
+    const px = (v) => v + ' px';
+    const sec = (v) => (v / 10).toFixed(1) + ' s';
+    const meters = (v) => (v / 100).toFixed(2) + ' m';
+    this.TABS = [['tf', '형태', 'Transform'], ['mat', '재질', 'Material'], ['face', '얼굴', 'Face'], ['light', '조명', 'Lighting'], ['cam', '카메라', 'Camera'], ['world', '환경', 'World'], ['motion', '모션', 'Motion'], ['time', '타임라인', 'Timeline'], ['out', '출력', 'Output']];
+    this.ENGINES = ['three.js', '셰이더 (GLSL)', 'Blender', '생성형 AI'];
+    this.SL = [
+      { k: 'scale', tab: 'tf', label: '스케일', en: 'Scale', min: 50, max: 200, def: 100, fmt: mul },
+      { k: 'sx', tab: 'tf', label: '너비', en: 'Dimensions X', min: 40, max: 200, def: 100, fmt: meters },
+      { k: 'sz', tab: 'tf', label: '높이', en: 'Dimensions Z', min: 40, max: 200, def: 100, fmt: meters },
+      { k: 'sy', tab: 'tf', label: '깊이', en: 'Dimensions Y', min: 20, max: 200, def: 100, fmt: meters },
+      { k: 'rotZ', tab: 'tf', label: '회전 Z', en: 'Rotation Z', min: -180, max: 180, def: 0, fmt: deg },
+      { k: 'rotY', tab: 'tf', label: '회전 Y', en: 'Rotation Y', min: -45, max: 45, def: 0, fmt: deg },
+      { k: 'rotX', tab: 'tf', label: '회전 X', en: 'Rotation X', min: -45, max: 45, def: 0, fmt: deg },
+
+      { k: 'sat', tab: 'mat', label: '채도', en: 'Saturation', min: 0, max: 200, def: 100, fmt: pct },
+      { k: 'val', tab: 'mat', label: '명도', en: 'Value', min: 50, max: 150, def: 100, fmt: pct },
+      { k: 'spec', tab: 'mat', label: '스페큘러', en: 'Specular', min: 0, max: 100, def: 25, fmt: pct },
+      { k: 'rough', tab: 'mat', label: '러프니스', en: 'Roughness', min: 0, max: 100, def: 55, fmt: (v) => (v / 100).toFixed(2) },
+      { k: 'coat', tab: 'mat', label: '클리어코트', en: 'Clearcoat', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'outline', tab: 'mat', label: '외곽선 두께', en: 'Inverted Hull', min: 0, max: 8, def: 0, fmt: (v) => (v * 6) + ' mm' },
+
+      { k: 'eye', tab: 'face', label: '눈 크기', en: 'Eye Size', min: 6, max: 26, def: 13, fmt: pct },
+      { k: 'eyeGap', tab: 'face', label: '눈 간격', en: 'Eye Spacing', min: 6, max: 44, def: 22, fmt: pct },
+      { k: 'eyeY', tab: 'face', label: '눈 높이', en: 'Eye Height', min: 14, max: 50, def: 32, fmt: pct },
+      { k: 'mouthW', tab: 'face', label: '입 너비', en: 'Mouth Width', min: 8, max: 50, def: 24, fmt: pct },
+      { k: 'mouthT', tab: 'face', label: '선 두께', en: 'Line Weight', min: 1, max: 8, def: 3, fmt: pct },
+      { k: 'cheek', tab: 'face', label: '볼터치', en: 'Blush', min: 0, max: 100, def: 0, fmt: pct },
+
+      { k: 'az', tab: 'light', label: '키 라이트 방위각', en: 'Key Azimuth', min: 0, max: 359, def: 35, fmt: deg },
+      { k: 'el', tab: 'light', label: '키 라이트 고도', en: 'Key Elevation', min: 0, max: 90, def: 50, fmt: deg },
+      { k: 'key', tab: 'light', label: '키 라이트 강도', en: 'Key Power', min: 0, max: 150, def: 85, fmt: pct },
+      { k: 'kelvin', tab: 'light', label: '색온도', en: 'Color Temperature', min: 20, max: 100, def: 65, fmt: (v) => v * 100 + ' K' },
+      { k: 'fill', tab: 'light', label: '필 라이트 강도', en: 'Fill Power', min: 0, max: 100, def: 20, fmt: pct },
+      { k: 'rim', tab: 'light', label: '림 라이트 강도', en: 'Rim Power', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'amb', tab: 'light', label: '환경광', en: 'World Strength', min: 0, max: 100, def: 22, fmt: pct },
+      { k: 'hemi', tab: 'light', label: '반구광 대비', en: 'Sky / Ground Contrast', min: 0, max: 100, def: 30, fmt: pct },
+      { k: 'ev', tab: 'light', label: '노출', en: 'Exposure', min: -20, max: 20, def: 0, fmt: (v) => (v > 0 ? '+' : '') + (v / 10).toFixed(1) + ' EV' },
+      { k: 'shOp', tab: 'light', label: '그림자 농도', en: 'Shadow Opacity', min: 0, max: 100, def: 55, fmt: pct },
+      { k: 'shSoft', tab: 'light', label: '그림자 확산', en: 'Shadow Softness', min: 0, max: 100, def: 45, fmt: pct },
+      { k: 'shOff', tab: 'light', label: '그림자 오프셋', en: 'Shadow Offset', min: 0, max: 100, def: 40, fmt: pct },
+
+      { k: 'focal', tab: 'cam', label: '초점 거리', en: 'Focal Length', min: 14, max: 135, def: 50, fmt: (v) => v + ' mm' },
+      { k: 'camRoll', tab: 'cam', label: '카메라 롤', en: 'Dutch Angle', min: -20, max: 20, def: 0, fmt: deg },
+
+      { k: 'bgV', tab: 'world', label: '배경 명도', en: 'Background Value', min: 0, max: 100, def: 20, fmt: pct },
+      { k: 'bgH', tab: 'world', label: '배경 색조', en: 'Hue', min: 0, max: 359, def: 220, fmt: deg },
+      { k: 'bgS', tab: 'world', label: '배경 채도', en: 'Saturation', min: 0, max: 60, def: 6, fmt: pct },
+      { k: 'noise', tab: 'world', label: '노이즈 스케일', en: 'Noise Scale · Shader', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'warp', tab: 'world', label: '도메인 워프', en: 'Domain Warp · Shader', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'flow', tab: 'world', label: '흐름 속도', en: 'Flow Speed · Shader', min: 0, max: 100, def: 20, fmt: pct },
+      { k: 'grain', tab: 'world', label: '필름 그레인', en: 'Film Grain · Shader', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'vig', tab: 'world', label: '비네트', en: 'Vignette · Shader', min: 0, max: 100, def: 35, fmt: pct },
+
+      { k: 'amp', tab: 'motion', label: '진폭', en: 'Amplitude', min: 0, max: 100, def: 50, fmt: pct },
+      { k: 'squash', tab: 'motion', label: '스쿼시 & 스트레치', en: 'Squash & Stretch', min: 0, max: 100, def: 30, fmt: pct },
+      { k: 'over', tab: 'motion', label: '오버슈트', en: 'Overshoot', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'follow', tab: 'motion', label: '팔로스루', en: 'Follow-through', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'wigA', tab: 'motion', label: '위글 진폭', en: 'Wiggle Amplitude', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'wigF', tab: 'motion', label: '위글 주파수', en: 'Wiggle Frequency', min: 1, max: 20, def: 6, fmt: (v) => (v / 2).toFixed(1) + ' Hz' },
+      { k: 'camAmt', tab: 'motion', label: '카메라 모션 강도', en: 'Camera Move Amount', min: 0, max: 100, def: 50, fmt: pct },
+
+      { k: 'dur', tab: 'time', label: '지속 시간', en: 'Duration', min: 2, max: 40, def: 16, fmt: sec },
+      { k: 'hold', tab: 'time', label: '홀드', en: 'Hold', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'phase', tab: 'time', label: '위상 오프셋', en: 'Phase Offset', min: 0, max: 359, def: 0, fmt: deg },
+
+      { k: 'bloom', tab: 'out', eng: 'three.js', label: '블룸', en: 'Bloom Strength · 내보내기 전용', min: 0, max: 100, def: 0, fmt: pct },
+      { k: 'envInt', tab: 'out', eng: 'three.js', label: '환경맵 강도', en: 'Env Map Intensity · 내보내기 전용', min: 0, max: 200, def: 100, fmt: pct },
+      { k: 'samples', tab: 'out', eng: 'Blender', label: '샘플', en: 'Render Samples', min: 1, max: 64, def: 4, fmt: (v) => String(v * 16) },
+      { k: 'bevel', tab: 'out', eng: 'Blender', label: '베벨', en: 'Bevel Width · 내보내기 전용', min: 0, max: 100, def: 0, fmt: (v) => (v * 0.5).toFixed(1) + ' mm' },
+      { k: 'seed', tab: 'out', eng: '생성형 AI', label: '시드', en: 'Seed', min: 0, max: 9999, def: 1234, fmt: (v) => String(v) },
+      { k: 'guide', tab: 'out', eng: '생성형 AI', label: '가이던스', en: 'Guidance Scale', min: 10, max: 200, def: 70, fmt: (v) => (v / 10).toFixed(1) }
+    ];
+    this.CH = [
+      { k: 'shading', tab: 'mat', label: '셰이딩', en: 'Shading', opts: ['라이팅 (Lit)', '언릿 (Unlit)'], def: '라이팅 (Lit)' },
+      { k: 'mood', tab: 'face', label: '표정', en: 'Expression', opts: ['무표정', '웃음', '놀람', '졸림'], def: '무표정' },
+      { k: 'ltype', tab: 'light', label: '광원 유형', en: 'Light Type', opts: ['선 (Sun)', '에어리어 (Area)'], def: '선 (Sun)' },
+      { k: 'vt', tab: 'light', label: '뷰 변환', en: 'View Transform', opts: ['Standard', 'Filmic', 'AgX'], def: 'AgX' },
+      { k: 'safe', tab: 'cam', label: '세이프 프레임', en: 'Safe Frame', opts: ['없음', '1:1', '4:5', '9:16', '16:9'], def: '없음' },
+      { k: 'grid', tab: 'world', label: '그리드', en: 'Floor Grid', opts: ['표시', '숨김'], def: '표시' },
+      { k: 'title', tab: 'world', label: '타이틀', en: 'Overlay Title', opts: ['표시', '숨김'], def: '표시' },
+      { k: 'preset', tab: 'motion', label: '모션 프리셋', en: 'Motion Preset', opts: ['없음 (None)', '흔들기 (Wobble)', '바운스 (Bounce)', '턴테이블 (Turntable)', '호흡 (Breathe)', '플로트 (Float)'], def: '없음 (None)' },
+      { k: 'camMove', tab: 'motion', label: '카메라 모션', en: 'Camera Move', opts: ['없음', '오빗 (Orbit)', '돌리 인 (Dolly In)', '크레인 (Crane)', '핸드헬드 (Handheld)'], def: '없음' },
+      { k: 'easing', tab: 'time', label: '이징', en: 'Easing', opts: ['Linear', 'Ease In', 'Ease Out', 'Ease In-Out'], def: 'Ease In-Out' },
+      { k: 'dir', tab: 'time', label: '재생 방향', en: 'Direction', opts: ['정방향 (Normal)', '역방향 (Reverse)', '핑퐁 (Ping-Pong)'], def: '정방향 (Normal)' },
+      { k: 'fps', tab: 'time', label: '프레임 레이트', en: 'Frame Rate', opts: ['12 fps', '24 fps', '30 fps', '60 fps'], def: '30 fps' },
+      { k: 'engine', tab: 'out', label: '대상 엔진', en: 'Target Engine', opts: this.ENGINES, def: 'Blender' },
+      { k: 'shadowRes', tab: 'out', eng: 'three.js', label: '그림자 해상도', en: 'Shadow Map Size', opts: ['1024', '2048', '4096'], def: '2048' },
+      { k: 'dpr', tab: 'out', eng: 'three.js', label: '픽셀 비율', en: 'Pixel Ratio · 미리보기 반영', opts: ['1x', '2x'], def: '2x' },
+      { k: 'aa', tab: 'out', eng: 'three.js', label: '안티앨리어싱', en: 'Antialias', opts: ['켬', '끔'], def: '켬' },
+      { k: 'sTarget', tab: 'out', eng: '셰이더 (GLSL)', label: '대상', en: 'Shader Target', opts: ['three.js ShaderMaterial', 'WebGL2 (raw)', 'Shadertoy'], def: 'three.js ShaderMaterial' },
+      { k: 'precision', tab: 'out', eng: '셰이더 (GLSL)', label: '정밀도', en: 'Float Precision', opts: ['highp', 'mediump'], def: 'highp' },
+      { k: 'rEngine', tab: 'out', eng: 'Blender', label: '렌더 엔진', en: 'Render Engine', opts: ['Eevee', 'Cycles'], def: 'Eevee' },
+      { k: 'denoise', tab: 'out', eng: 'Blender', label: '노이즈 제거', en: 'Denoiser', opts: ['OptiX (GPU)', 'OpenImageDenoise', '끔'], def: 'OptiX (GPU)' },
+      { k: 'res', tab: 'out', eng: 'Blender', label: '해상도', en: 'Resolution', opts: ['1080×1080', '1080×1350', '1080×1920', '1920×1080'], def: '1080×1920' },
+      { k: 'mblur', tab: 'out', eng: 'Blender', label: '모션 블러', en: 'Motion Blur', opts: ['켬', '끔'], def: '끔' },
+      { k: 'style', tab: 'out', eng: '생성형 AI', label: '스타일', en: 'Style', opts: ['로우폴리 (Low-poly)', '클레이 (Clay)', '비닐 토이 (Vinyl Toy)', '미니멀 3D (Minimal)'], def: '로우폴리 (Low-poly)' },
+      { k: 'aspect', tab: 'out', eng: '생성형 AI', label: '화면 비율', en: 'Aspect Ratio', opts: ['1:1', '4:5', '9:16', '16:9'], def: '4:5' }
+    ];
+    this.TXT = [
+      { k: 'subject', tab: 'out', eng: '생성형 AI', label: '주제', en: 'Subject', def: 'a cute absurd boxy character with a tiny face' },
+      { k: 'negative', tab: 'out', eng: '생성형 AI', label: '제외할 것', en: 'Negative Prompt', def: 'text, watermark, logo, extra limbs, blurry, photoreal skin' }
+    ];
+    this.COLORS = [
+      { k: 'color', tab: 'mat', label: '베이스 컬러', en: 'Base Color', def: '#f2c94c' },
+      { k: 'lineColor', tab: 'mat', label: '외곽선 색', en: 'Outline Color', def: '#000000' },
+      { k: 'faceColor', tab: 'face', label: '피처 색', en: 'Feature Color', def: '#000000' }
+    ];
+    this.CHIPS = [['#ff0000', 'R · Red'], ['#00ff00', 'G · Green'], ['#0000ff', 'B · Blue'], ['#00ffff', 'C · Cyan'], ['#ff00ff', 'M · Magenta'], ['#ffff00', 'Y · Yellow'], ['#000000', 'K · Black']];
+    this.NOTES = {
+      motion: '모션: 무엇이 어떻게 움직이는지(성격). 재생·길이·프레임은 타임라인 탭에서.',
+      time: '타임라인: 언제·얼마나 오래·몇 프레임으로. 모션 프리셋이나 카메라 모션을 고르면 재생돼.',
+      world: '배경은 실시간 GLSL 셰이더야. 「Shader」 표시 값은 출력 → 셰이더 (GLSL)로 그대로 내보내져.',
+      out: '대상 엔진을 고르면 「값 복사」가 그 엔진 형식(코드·스크립트·프롬프트)으로 나와.'
+    };
+    this.NOTES_EN = {
+      motion: 'Motion: what moves and how (character). Playback, length and frames live in Timeline.',
+      time: 'Timeline: when, how long, at what frame rate. Picking a motion preset or camera move starts playback.',
+      world: 'The background is a live GLSL shader. Values tagged Shader export as-is via Output → Shader (GLSL).',
+      out: 'Pick a target engine and Copy Values outputs that format (code, script or prompt).'
+    };
+    this.MIXK = ['eye', 'eyeGap', 'eyeY', 'mouthW', 'mouthT', 'cheek', 'mood', 'faceColor', 'subject', 'negative'];
+    this.MIXS = { bgV: 'BG Value', bgH: 'BG Hue', bgS: 'BG Saturation', kelvin: 'Color Temp', hemi: 'Hemi Contrast', camAmt: 'Camera Move Amount' };
+    this.NOTE_EN = { 'Shader': 'Shader', '내보내기 전용': 'export only', '미리보기 반영': 'live preview' };
+    this.OPT_EN = { '무표정': 'Neutral', '웃음': 'Smile', '놀람': 'Surprised', '졸림': 'Sleepy', '표시': 'Show', '숨김': 'Hide', '켬': 'On', '끔': 'Off', '없음': 'None', '다크': 'Dark', '라이트': 'Light', '아래': 'Bottom', '오른쪽': 'Right', '생성형 AI': 'Generative AI' };
+    this.LNAMES = { A: ['스택', 'Stack'], B: ['사이드 탭', 'Side Tabs'], C: ['인스펙터', 'Inspector'], D: ['포커스', 'Focus'], E: ['카드', 'Cards'] };
+    this.defaults = {};
+    [this.SL, this.CH, this.TXT, this.COLORS].forEach((list) => list.forEach((d) => { this.defaults[d.k] = d.def; }));
+    this.CAM = { yaw: -32, pitch: -14, zoom: 1, px: 0, py: 0 };
+    this.past = []; this.future = []; this.lastPush = 0; this.lastGroup = null; this.drag = null;
+    this.gl = null; this.canvas = null; this.dirty = true; this.featKey = '';
+    this.state = Object.assign({ copied: false, tab: 'tf', theme: '다크', glass: '켬', dock: '아래', proj: '원근', panelW: 400, panelH: 340, uiOpen: false, lang: '혼합', layout: 'C', playing: false, t: 0, glFail: false }, this.CAM, this.defaults);
+  }
+
+  // ---------- 수명주기 ----------
+  componentDidMount() {
+    this.initGL();
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const s = this.state;
+      if (s.playing && (s.preset !== '없음 (None)' || s.camMove !== '없음')) this.setState({ t: s.t + dt });
+      if (this.gp && this.gp.bgAnim) this.dirty = true;
+      if (this.canvas && (this.canvas.clientWidth !== this.lastCW || this.canvas.clientHeight !== this.lastCH)) { this.lastCW = this.canvas.clientWidth; this.lastCH = this.canvas.clientHeight; this.forceUpdate(); this.dirty = true; }
+      if (this.dirty) this.drawGL(now / 1000);
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+
+  // ---------- 기록 ----------
+  params() { const o = {}; Object.keys(this.defaults).forEach((k) => { o[k] = this.state[k]; }); return o; }
+  commit(patch, group) {
+    const now = Date.now();
+    if (group !== this.lastGroup || now - this.lastPush > 700) {
+      this.past.push(this.params());
+      if (this.past.length > 100) this.past.shift();
+    }
+    this.lastGroup = group; this.lastPush = now; this.future = [];
+    this.setState(Object.assign({ copied: false }, patch));
+  }
+  undo() { if (!this.past.length) return; this.future.push(this.params()); this.lastGroup = null; this.setState(Object.assign({ copied: false }, this.past.pop())); }
+  redo() { if (!this.future.length) return; this.past.push(this.params()); this.lastGroup = null; this.setState(Object.assign({ copied: false }, this.future.pop())); }
+
+  // ---------- 색 ----------
+  rgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+  hex(c) { return '#' + c.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join(''); }
+  toHsl(c) {
+    const r = c[0], g = c[1], b = c[2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+    let h = 0, s = 0;
+    if (mx !== mn) {
+      const d = mx - mn;
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      h = (mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) / 6;
+    }
+    return [h, s, l];
+  }
+  fromHsl(c) {
+    const h = c[0], s = c[1], l = c[2];
+    if (s === 0) return [l, l, l];
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    const f = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    return [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+  }
+  kelvin(k) {
+    const t = k / 100;
+    let r, g, b;
+    if (t <= 66) { r = 255; g = 99.47 * Math.log(t) - 161.12; b = t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04; }
+    else { r = 329.7 * Math.pow(t - 60, -0.1332); g = 288.12 * Math.pow(t - 60, -0.0755); b = 255; }
+    const c = [r, g, b].map((v) => Math.max(0, Math.min(255, v)) / 255);
+    const m = Math.max(c[0], c[1], c[2]);
+    return c.map((v) => v / m);
+  }
+
+  // ---------- 행렬 (열 우선) ----------
+  m4() { return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; }
+  mul(a, b) {
+    const o = new Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let v = 0;
+      for (let k = 0; k < 4; k++) v += a[k * 4 + r] * b[c * 4 + k];
+      o[c * 4 + r] = v;
+    }
+    return o;
+  }
+  tr(x, y, z) { const m = this.m4(); m[12] = x; m[13] = y; m[14] = z; return m; }
+  sc(x, y, z) { const m = this.m4(); m[0] = x; m[5] = y; m[10] = z; return m; }
+  rx(a) { const c = Math.cos(a), s = Math.sin(a), m = this.m4(); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; }
+  ry(a) { const c = Math.cos(a), s = Math.sin(a), m = this.m4(); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; }
+  rz(a) { const c = Math.cos(a), s = Math.sin(a), m = this.m4(); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; }
+  persp(fovy, asp, n, f) { const t = 1 / Math.tan(fovy / 2), m = new Array(16).fill(0); m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); return m; }
+  ortho(hh, asp, n, f) { const m = this.m4(); m[0] = 1 / (hh * asp); m[5] = 1 / hh; m[10] = -2 / (f - n); m[14] = -(f + n) / (f - n); return m; }
+  lookAt(e, t, u) {
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+    const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const z = nrm(sub(e, t)), x = nrm(crs(u, z)), y = crs(z, x);
+    return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0,
+      -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1];
+  }
+
+  // ---------- WebGL ----------
+  initGL() {
+    const cv = this.canvas || document.querySelector('canvas[data-buroid-gl]');
+    if (!cv) { setTimeout(() => this.initGL(), 50); return; }
+    this.canvas = cv;
+    const gl = cv.getContext('webgl2', { antialias: true, alpha: false });
+    if (!gl) { this.setState({ glFail: true }); return; }
+    this.gl = gl;
+    const VS = '#version 300 es\nlayout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec2 aUv; layout(location=3) in float aFace;\n' +
+      'uniform mat4 uModel; uniform mat4 uVP; uniform mat4 uNmat; uniform vec2 uShift;\n' +
+      'out vec3 vN; out vec3 vW; out vec2 vUv; out float vFace;\n' +
+      'void main() { vec4 w = uModel * vec4(aPos, 1.0); vW = w.xyz; vN = normalize((uNmat * vec4(aNor, 0.0)).xyz); vUv = aUv; vFace = aFace;\n' +
+      '  gl_Position = uVP * w; gl_Position.xy += uShift * gl_Position.w; }';
+    const MESH_FS = '#version 300 es\nprecision highp float;\nin vec3 vN; in vec3 vW; in vec2 vUv; in float vFace; out vec4 o;\n' +
+      'uniform vec3 uAlbedo; uniform vec3 uCam; uniform vec3 uLk; uniform vec3 uKc; uniform vec3 uLf; uniform vec3 uLr;\n' +
+      'uniform float uKey; uniform float uFill; uniform float uRim; uniform float uAmb; uniform float uHemi; uniform float uSpec; uniform float uShin; uniform float uCoat; uniform float uExpo; uniform float uArea;\n' +
+      'uniform int uVT; uniform int uUnlit; uniform int uFlat; uniform vec3 uFlatColor; uniform sampler2D uTex; uniform int uUseTex;\n' +
+      'float lam(vec3 n, vec3 l) { float d = dot(n, l); return uArea > 0.5 ? max(0.0, (d + 0.5) / 1.5) : max(0.0, d); }\n' +
+      'void main() {\n' +
+      '  if (uFlat == 1) { o = vec4(uFlatColor, 1.0); return; }\n' +
+      '  vec3 base = uAlbedo;\n' +
+      '  if (uUseTex == 1 && vFace > 0.5) { vec4 t = texture(uTex, vUv); base = mix(base, t.rgb, t.a); }\n' +
+      '  if (uUnlit == 1) { o = vec4(base, 1.0); return; }\n' +
+      '  vec3 alb = pow(base, vec3(2.2));\n' +
+      '  vec3 n = normalize(vN); vec3 v = normalize(uCam - vW);\n' +
+      '  float amb = uAmb * (1.0 + uHemi * n.y * 0.6);\n' +
+      '  vec3 light = vec3(amb) + uKey * lam(n, uLk) * uKc + vec3(uFill * lam(n, uLf) * 0.8 + uRim * lam(n, uLr) * 0.9);\n' +
+      '  vec3 h = normalize(uLk + v); float nl = dot(n, uLk); float nh = max(0.0, dot(n, h));\n' +
+      '  float sp = nl > 0.0 ? uSpec * pow(nh, uShin) * uKey * 1.4 : 0.0;\n' +
+      '  float cc = nl > 0.0 ? uCoat * pow(nh, 220.0) * uKey * 1.6 : 0.0;\n' +
+      '  vec3 c = (alb * light + (sp + cc) * uKc) * uExpo;\n' +
+      '  if (uVT == 2) { float y = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(c, vec3(y), 0.06); }\n' +
+      '  if (uVT > 0) { c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0); }\n' +
+      '  c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));\n' +
+      '  o = vec4(c, 1.0);\n' +
+      '}';
+    const GROUND_FS = '#version 300 es\nprecision highp float;\nin vec3 vN; in vec3 vW; in vec2 vUv; in float vFace; out vec4 o;\n' +
+      'uniform vec3 uGridCol; uniform float uGrid; uniform vec2 uShC; uniform vec2 uShR; uniform float uShSoft; uniform float uShOp;\n' +
+      'float gridLine(vec2 p, float s) { vec2 q = p / s; vec2 g = abs(fract(q - 0.5) - 0.5) / fwidth(q); return 1.0 - min(min(g.x, g.y), 1.0); }\n' +
+      'void main() {\n' +
+      '  vec2 p = vW.xz; vec3 col = vec3(0.0); float a = 0.0;\n' +
+      '  if (uGrid > 0.5) {\n' +
+      '    float fade = 1.0 - smoothstep(2.5, 8.0, length(p));\n' +
+      '    float g = max(gridLine(p, 0.25) * 0.35, gridLine(p, 1.0) * 0.7) * fade;\n' +
+      '    col = uGridCol * g * 0.5; a = g * 0.5;\n' +
+      '    float ax = (1.0 - min(abs(p.y) / fwidth(p.y), 1.0)) * fade;\n' +
+      '    float ay = (1.0 - min(abs(p.x) / fwidth(p.x), 1.0)) * fade;\n' +
+      '    col = col * (1.0 - ax * 0.85) + vec3(0.9, 0.28, 0.3) * ax * 0.85; a = a * (1.0 - ax * 0.85) + ax * 0.85;\n' +
+      '    col = col * (1.0 - ay * 0.85) + vec3(0.43, 0.75, 0.27) * ay * 0.85; a = a * (1.0 - ay * 0.85) + ay * 0.85;\n' +
+      '  }\n' +
+      '  float r = length((p - uShC) / uShR);\n' +
+      '  float sh = uShOp * (1.0 - smoothstep(1.0 - uShSoft, 1.0 + uShSoft, r));\n' +
+      '  col *= (1.0 - sh); a = a * (1.0 - sh) + sh;\n' +
+      '  o = vec4(col, a);\n' +
+      '}';
+    const BG_VS = '#version 300 es\nout vec2 vUv;\nvoid main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
+    const BG_FS = '#version 300 es\nprecision highp float;\nin vec2 vUv; out vec4 o;\n' +
+      'uniform vec2 uRes; uniform float uTime; uniform vec3 uColorA; uniform vec3 uColorB; uniform float uNoise; uniform float uWarp; uniform float uFlow; uniform float uGrain; uniform float uVignette;\n' +
+      this.bgFrag() + '\nvoid main() { o = vec4(buroidBackground(vUv, uRes, uTime), 1.0); }';
+    const prog = (vs, fs) => {
+      const mk = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error('[buroid shader]', gl.getShaderInfoLog(sh)); return sh; };
+      const p = gl.createProgram();
+      gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error('[buroid link]', gl.getProgramInfoLog(p));
+      const u = {};
+      const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
+      return { p, u };
+    };
+    this.P = { mesh: prog(VS, MESH_FS), ground: prog(VS, GROUND_FS), bg: prog(BG_VS, BG_FS) };
+
+    // 상자: 6면 × 4정점 (위치, 법선, uv, 앞면 표시)
+    const F = [
+      [[0, 0, 1], [-1, 1, 1], [1, 1, 1], [1, -1, 1], [-1, -1, 1], 1],
+      [[0, 0, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, -1], [1, -1, -1], 0],
+      [[1, 0, 0], [1, 1, 1], [1, 1, -1], [1, -1, -1], [1, -1, 1], 0],
+      [[-1, 0, 0], [-1, 1, -1], [-1, 1, 1], [-1, -1, 1], [-1, -1, -1], 0],
+      [[0, 1, 0], [-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1], 0],
+      [[0, -1, 0], [-1, -1, 1], [1, -1, 1], [1, -1, -1], [-1, -1, -1], 0]
+    ];
+    const vd = [], id = [];
+    F.forEach((f, i) => {
+      const uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      for (let j = 0; j < 4; j++) { const v = f[j + 1]; vd.push(v[0] * 0.5, v[1] * 0.5, v[2] * 0.5, f[0][0], f[0][1], f[0][2], uv[j][0], uv[j][1], f[5]); }
+      const b = i * 4; id.push(b, b + 2, b + 1, b, b + 3, b + 2);
+    });
+    const vao = (verts, idx) => {
+      const a = gl.createVertexArray(); gl.bindVertexArray(a);
+      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+      const st = 9 * 4;
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, st, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, st, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, st, 24);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, st, 32);
+      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      return { a, n: idx.length };
+    };
+    this.boxVao = vao(vd, id);
+    const G = 20;
+    this.groundVao = vao([-G, 0, -G, 0, 1, 0, 0, 0, 0, G, 0, -G, 0, 1, 0, 1, 0, 0, G, 0, G, 0, 1, 0, 1, 1, 0, -G, 0, G, 0, 1, 0, 0, 1, 0], [0, 2, 1, 0, 3, 2]);
+    this.bgVao = gl.createVertexArray();
+    this.tex = gl.createTexture();
+    this.featCanvas = document.createElement('canvas');
+    this.dirty = true;
+  }
+
+  drawFeatures(g) {
+    const key = JSON.stringify(g.feat);
+    if (key === this.featKey) return;
+    this.featKey = key;
+    const f = g.feat, cv = this.featCanvas, gl = this.gl;
+    const w = 512, h = Math.max(128, Math.min(1024, Math.round(512 * f.H / f.W)));
+    cv.width = w; cv.height = h;
+    const c = cv.getContext('2d');
+    c.clearRect(0, 0, w, h);
+    const X = (pc) => pc / 100 * w, Y = (pc) => pc / 100 * h;
+    const below = f.eyeY + f.eye * f.W / f.H;
+    if (f.cheek > 0) {
+      c.fillStyle = 'rgba(240,100,130,' + (f.cheek / 100 * 0.75).toFixed(2) + ')';
+      [[50 - f.eyeGap / 2 - f.eye - 6], [50 + f.eyeGap / 2 + f.eye - 10]].forEach((l) => { c.beginPath(); c.ellipse(X(l[0] + 8), Y(below + 6), X(8), Y(4), 0, 0, Math.PI * 2); c.fill(); });
+    }
+    c.fillStyle = f.color; c.strokeStyle = f.color; c.lineCap = 'round';
+    const ew = X(f.eye);
+    [50 - f.eyeGap / 2 - f.eye, 50 + f.eyeGap / 2].forEach((l) => {
+      if (f.mood === '졸림') { const eh = Math.max(4, ew * 0.22); c.beginPath(); c.roundRect(X(l), Y(f.eyeY) + ew / 2 - eh / 2, ew, eh, eh / 2); c.fill(); }
+      else { c.beginPath(); c.arc(X(l) + ew / 2, Y(f.eyeY) + ew / 2, ew / 2, 0, Math.PI * 2); c.fill(); }
+    });
+    const t = Math.max(3, f.mouthT / 100 * w), mw = X(f.mouthW);
+    if (f.mood === '웃음') { c.lineWidth = t; c.beginPath(); c.ellipse(w / 2, Y(below + 6), mw / 2, mw * 0.4, 0, 0.08, Math.PI - 0.08); c.stroke(); }
+    else if (f.mood === '놀람') { c.beginPath(); c.arc(w / 2, Y(below + 10) + mw * 0.25, mw * 0.25, 0, Math.PI * 2); c.fill(); }
+    else { const ww = f.mood === '졸림' ? mw * 0.6 : mw; c.beginPath(); c.roundRect(w / 2 - ww / 2, Y(below + 10), ww, t, t / 2); c.fill(); }
+    gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+
+  drawGL(time) {
+    const gl = this.gl, g = this.gp, cv = this.canvas;
+    if (!gl || !g || !cv) return;
+    this.dirty = false;
+    const dpr = Math.min(g.dpr, window.devicePixelRatio || 1);
+    const cw = cv.clientWidth, ch = cv.clientHeight;
+    if (!cw || !ch) { this.dirty = true; return; }
+    const W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    gl.viewport(0, 0, W, H);
+    const asp = cw / ch, rad = Math.PI / 180;
+
+    // 카메라
+    const fov = 2 * Math.atan(12 / g.focal);
+    const target = [0, g.H * 0.5, 0];
+    const el = g.camEl * rad, az = g.camAz * rad;
+    const off = [Math.cos(el) * Math.sin(az) * g.dist, Math.sin(el) * g.dist, Math.cos(el) * Math.cos(az) * g.dist];
+    let eye = [target[0] + off[0], target[1] + off[1], target[2] + off[2]];
+    let view = this.lookAt(eye, target, [0, 1, 0]);
+    const viewH = g.ortho ? g.dist * Math.tan(fov / 2) * 2 : 2 * g.dist * Math.tan(fov / 2);
+    const k = viewH / ch;
+    const right = [view[0], view[4], view[8]], up = [view[1], view[5], view[9]];
+    const pan = [0, 1, 2].map((i) => -right[i] * g.px * k + up[i] * g.py * k);
+    eye = eye.map((v, i) => v + pan[i]);
+    const tgt = target.map((v, i) => v + pan[i]);
+    view = this.mul(this.rz(g.camRoll * rad), this.lookAt(eye, tgt, [0, 1, 0]));
+    const proj = g.ortho ? this.ortho(viewH / 2, asp, -50, 100) : this.persp(fov, asp, 0.05, 100);
+    const vp = this.mul(proj, view);
+    const shift = [g.shiftX, g.shiftY];
+
+    // 배경 셰이더
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    const B = this.P.bg; gl.useProgram(B.p);
+    gl.uniform2f(B.u.uRes, W, H); gl.uniform1f(B.u.uTime, time);
+    gl.uniform3fv(B.u.uColorA, g.bgA); gl.uniform3fv(B.u.uColorB, g.bgB);
+    gl.uniform1f(B.u.uNoise, g.noise); gl.uniform1f(B.u.uWarp, g.warp); gl.uniform1f(B.u.uFlow, g.flow); gl.uniform1f(B.u.uGrain, g.grain); gl.uniform1f(B.u.uVignette, g.vig);
+    gl.bindVertexArray(this.bgVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.CULL_FACE);
+
+    // 오브젝트 모델 행렬: 바닥 기준 스쿼시 → 중심 회전
+    const R = this.mul(this.ry((g.rotZ + g.spin) * rad), this.mul(this.rz((g.rotY + g.roll) * rad), this.rx(g.rotX * rad)));
+    const base = this.mul(this.tr(0, g.ty, 0), this.mul(this.sc(g.sqx, g.sqy, g.sqx), this.mul(this.tr(0, g.H / 2, 0), R)));
+    const M = this.mul(base, this.sc(g.W, g.H, g.D));
+    const Pm = this.P.mesh; gl.useProgram(Pm.p);
+    gl.uniformMatrix4fv(Pm.u.uVP, false, vp); gl.uniform2fv(Pm.u.uShift, shift);
+    gl.uniformMatrix4fv(Pm.u.uNmat, false, R);
+    gl.bindVertexArray(this.boxVao.a);
+    if (g.outline > 0) {
+      const o = g.outline;
+      gl.uniformMatrix4fv(Pm.u.uModel, false, this.mul(base, this.sc(g.W + o * 2, g.H + o * 2, g.D + o * 2)));
+      gl.uniform1i(Pm.u.uFlat, 1); gl.uniform3fv(Pm.u.uFlatColor, g.lineColor);
+      gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, this.boxVao.n, gl.UNSIGNED_SHORT, 0);
+    }
+    this.drawFeatures(g);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    gl.uniformMatrix4fv(Pm.u.uModel, false, M);
+    gl.uniform1i(Pm.u.uFlat, 0); gl.uniform1i(Pm.u.uUseTex, 1); gl.uniform1i(Pm.u.uTex, 0);
+    gl.uniform3fv(Pm.u.uAlbedo, g.albedo); gl.uniform3fv(Pm.u.uCam, eye);
+    gl.uniform3fv(Pm.u.uLk, g.Lk); gl.uniform3fv(Pm.u.uKc, g.kc); gl.uniform3fv(Pm.u.uLf, g.Lf);
+    const vdir = [eye[0] - tgt[0], eye[1] - tgt[1], eye[2] - tgt[2]], vl = Math.hypot(vdir[0], vdir[1], vdir[2]) || 1;
+    const lr = [-vdir[0] / vl, 0.9, -vdir[2] / vl], ll = Math.hypot(lr[0], lr[1], lr[2]);
+    gl.uniform3fv(Pm.u.uLr, lr.map((v) => v / ll));
+    gl.uniform1f(Pm.u.uKey, g.key); gl.uniform1f(Pm.u.uFill, g.fill); gl.uniform1f(Pm.u.uRim, g.rim);
+    gl.uniform1f(Pm.u.uAmb, g.amb); gl.uniform1f(Pm.u.uHemi, g.hemi); gl.uniform1f(Pm.u.uSpec, g.spec);
+    gl.uniform1f(Pm.u.uShin, g.shin); gl.uniform1f(Pm.u.uCoat, g.coat); gl.uniform1f(Pm.u.uExpo, g.expo); gl.uniform1f(Pm.u.uArea, g.area);
+    gl.uniform1i(Pm.u.uVT, g.vt); gl.uniform1i(Pm.u.uUnlit, g.unlit);
+    gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, this.boxVao.n, gl.UNSIGNED_SHORT, 0);
+
+    // 바닥 (그리드 + 그림자)
+    gl.disable(gl.CULL_FACE); gl.depthMask(false);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const Pg = this.P.ground; gl.useProgram(Pg.p);
+    gl.uniformMatrix4fv(Pg.u.uModel, false, this.m4()); gl.uniformMatrix4fv(Pg.u.uVP, false, vp);
+    gl.uniformMatrix4fv(Pg.u.uNmat, false, this.m4()); gl.uniform2fv(Pg.u.uShift, shift);
+    gl.uniform3fv(Pg.u.uGridCol, g.gridCol); gl.uniform1f(Pg.u.uGrid, g.grid);
+    gl.uniform2fv(Pg.u.uShC, g.shC); gl.uniform2fv(Pg.u.uShR, g.shR); gl.uniform1f(Pg.u.uShSoft, g.shSoft); gl.uniform1f(Pg.u.uShOp, g.shOp);
+    gl.bindVertexArray(this.groundVao.a); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.bindVertexArray(null);
+  }
+
+  // ---------- 내보내기 ----------
+  exportCode(s, d) {
+    const f3 = (v) => Number(v).toFixed(3);
+    const hx = (c) => this.hex(c);
+    if (s.engine === 'three.js') {
+      const tm = s.vt === 'Standard' ? 'NoToneMapping' : s.vt === 'Filmic' ? 'ACESFilmicToneMapping' : 'AgXToneMapping';
+      return [
+        '// Buroid → three.js (r160+)',
+        "import * as THREE from 'three';",
+        'const renderer = new THREE.WebGLRenderer({ antialias: ' + (s.aa === '켬') + ' });',
+        'renderer.setPixelRatio(' + parseInt(s.dpr, 10) + ');',
+        'renderer.toneMapping = THREE.' + tm + ';',
+        'renderer.toneMappingExposure = ' + f3(d.expo) + ';',
+        'renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;',
+        'const scene = new THREE.Scene();',
+        "scene.background = new THREE.Color('" + hx(d.bgA) + "');",
+        'const camera = new THREE.' + (d.ortho ? 'OrthographicCamera(-1, 1, 1, -1, 0.1, 100)' : 'PerspectiveCamera(' + f3(d.fovDeg) + ', innerWidth / innerHeight, 0.1, 100)') + ';',
+        'camera.position.set(' + d.camPos.map(f3).join(', ') + '); camera.lookAt(0, ' + f3(d.H / 2) + ', 0);',
+        'const body = new THREE.Mesh(',
+        '  new THREE.BoxGeometry(' + f3(d.W) + ', ' + f3(d.H) + ', ' + f3(d.D) + '),',
+        "  new THREE.MeshPhysicalMaterial({ color: '" + hx(d.albedo) + "', roughness: " + f3(s.rough / 100) + ', specularIntensity: ' + f3(s.spec / 100 * 2) + ', clearcoat: ' + f3(s.coat / 100) + ', envMapIntensity: ' + f3(s.envInt / 100) + ' })',
+        ');',
+        'body.position.y = ' + f3(d.H / 2) + '; body.rotation.set(' + [s.rotX, s.rotZ, s.rotY].map((v) => f3(v * Math.PI / 180)).join(', ') + ", 'YZX');",
+        'body.castShadow = true; scene.add(body);',
+        "const key = new THREE.DirectionalLight('" + hx(d.kc) + "', " + f3(s.key / 100 * 3) + ');',
+        'key.position.set(' + d.Lk.map((v) => f3(v * 6)).join(', ') + '); key.castShadow = true;',
+        'key.shadow.mapSize.set(' + s.shadowRes + ', ' + s.shadowRes + '); key.shadow.radius = ' + f3(1 + s.shSoft / 10) + ';',
+        'scene.add(key);',
+        "const fill = new THREE.DirectionalLight('#ffffff', " + f3(s.fill / 100 * 1.5) + '); fill.position.set(' + d.Lf.map((v) => f3(v * 6)).join(', ') + '); scene.add(fill);',
+        s.rim > 0 ? "const rim = new THREE.DirectionalLight('#ffffff', " + f3(s.rim / 100 * 2) + '); rim.position.set(0, 4, -6); scene.add(rim);' : '// rim light: off',
+        "scene.add(new THREE.HemisphereLight('#ffffff', '#444444', " + f3(s.amb / 100 * 2.5) + '));',
+        'const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: ' + f3(s.shOp / 100 * 0.8) + ' }));',
+        'ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);',
+        s.bloom > 0 ? '// UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), ' + f3(s.bloom / 100 * 1.5) + ', 0.4, 0.85)' : '// bloom: off',
+        '// 모션: ' + s.preset + ' · 진폭 ' + s.amp + '% · ' + (s.dur / 10) + 's · ' + s.easing + ' · ' + s.fps,
+        '// 카메라 모션: ' + s.camMove + ' (' + s.camAmt + '%)'
+      ].join('\n');
+    }
+    if (s.engine === '셰이더 (GLSL)') {
+      const u = [['uColorA', 'vec3', d.bgA.map(f3).join(', ')], ['uColorB', 'vec3', d.bgB.map(f3).join(', ')], ['uNoise', 'float', f3(s.noise / 100)], ['uWarp', 'float', f3(s.warp / 100)], ['uFlow', 'float', f3(s.flow / 100)], ['uGrain', 'float', f3(s.grain / 100)], ['uVignette', 'float', f3(s.vig / 100)]];
+      const decl = u.map(([n, t]) => 'uniform ' + t + ' ' + n + ';').join('\n');
+      if (s.sTarget === 'Shadertoy') {
+        const consts = u.map(([n, t, v]) => '#define ' + n + ' ' + (t === 'vec3' ? 'vec3(' + v + ')' : v)).join('\n');
+        return '// Buroid 배경 → Shadertoy\n' + consts + '\n' + this.bgFrag() + '\nvoid mainImage(out vec4 fragColor, in vec2 fragCoord) {\n  fragColor = vec4(buroidBackground(fragCoord / iResolution.xy, iResolution.xy, iTime), 1.0);\n}';
+      }
+      const frag = 'precision ' + s.precision + ' float;\nuniform vec2 uRes;\nuniform float uTime;\n' + decl + '\n' + this.bgFrag();
+      if (s.sTarget === 'WebGL2 (raw)') {
+        return '// Buroid 배경 → WebGL2 fragment shader\n#version 300 es\n' + frag + '\nout vec4 o;\nvoid main() { o = vec4(buroidBackground(gl_FragCoord.xy / uRes, uRes, uTime), 1.0); }\n\n// uniform 값\n' + u.map(([n, t, v]) => '// ' + n + ' = ' + v).join('\n');
+      }
+      return '// Buroid 배경 → three.js ShaderMaterial\nconst bgMaterial = new THREE.ShaderMaterial({\n  uniforms: {\n    uRes: { value: new THREE.Vector2(innerWidth, innerHeight) },\n    uTime: { value: 0 },\n' +
+        u.map(([n, t, v]) => '    ' + n + ': { value: ' + (t === 'vec3' ? 'new THREE.Vector3(' + v + ')' : v) + ' },').join('\n') +
+        '\n  },\n  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,\n  fragmentShader: `' + frag.replace('uniform vec2 uRes;', 'varying vec2 vUv;\nuniform vec2 uRes;') + '\nvoid main() { gl_FragColor = vec4(buroidBackground(vUv, uRes, uTime), 1.0); }`\n});';
+    }
+    if (s.engine === 'Blender') {
+      const r = s.res.split('×');
+      const py = (v) => Number(v).toFixed(4);
+      const bl = (v) => [v[0], -v[2], v[1]];
+      return [
+        '# Buroid → Blender (bpy). Claude가 Blender MCP로 그대로 실행할 수 있는 스크립트',
+        'import bpy, math',
+        'scene = bpy.context.scene',
+        "def set_in(node, names, value):",
+        "    for n in names:",
+        "        if n in node.inputs:",
+        "            node.inputs[n].default_value = value",
+        "            return",
+        '# --- 렌더 ---',
+        s.rEngine === 'Cycles'
+          ? "scene.render.engine = 'CYCLES'\nscene.cycles.samples = " + (s.samples * 16) + '\nscene.cycles.use_denoising = ' + (s.denoise !== '끔' ? 'True' : 'False') + (s.denoise !== '끔' ? "\nscene.cycles.denoiser = '" + (s.denoise === 'OptiX (GPU)' ? 'OPTIX' : 'OPENIMAGEDENOISE') + "'\nscene.cycles.denoising_use_gpu = True" : '')
+          : "try:\n    scene.render.engine = 'BLENDER_EEVEE_NEXT'\nexcept TypeError:\n    scene.render.engine = 'BLENDER_EEVEE'\nscene.eevee.taa_render_samples = " + (s.samples * 16),
+        'scene.render.resolution_x, scene.render.resolution_y = ' + r[0] + ', ' + r[1],
+        'scene.render.fps = ' + parseInt(s.fps, 10),
+        'scene.render.use_motion_blur = ' + (s.mblur === '켬' ? 'True' : 'False'),
+        "try:\n    scene.view_settings.view_transform = '" + s.vt + "'\nexcept TypeError:\n    pass",
+        'scene.view_settings.exposure = ' + (s.ev / 10).toFixed(2),
+        '# --- 오브젝트 (Blender: X 너비, Y 깊이, Z 높이) ---',
+        'bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, ' + py(d.H / 2) + '))',
+        "ob = bpy.context.active_object; ob.name = 'Buroid'",
+        'ob.scale = (' + py(d.W) + ', ' + py(d.D) + ', ' + py(d.H) + ')',
+        'ob.rotation_euler = (math.radians(' + s.rotX + '), math.radians(' + s.rotY + '), math.radians(' + s.rotZ + '))',
+        s.bevel > 0 ? "bev = ob.modifiers.new('Bevel', 'BEVEL'); bev.width = " + py(s.bevel * 0.0005) + '; bev.segments = 3' : '# bevel: off',
+        "mat = bpy.data.materials.new('Buroid_Body'); mat.use_nodes = True",
+        "bsdf = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')",
+        "set_in(bsdf, ['Base Color'], (" + d.albedoLin.map(py).join(', ') + ', 1.0))',
+        "set_in(bsdf, ['Roughness'], " + py(s.rough / 100) + ')',
+        "set_in(bsdf, ['Specular IOR Level', 'Specular'], " + py(s.spec / 100) + ')',
+        "set_in(bsdf, ['Coat Weight', 'Clearcoat'], " + py(s.coat / 100) + ')',
+        'ob.data.materials.append(mat)',
+        s.outline > 0 ? "# 외곽선: Solidify 반전 헐(Inverted Hull)\nline = bpy.data.materials.new('Buroid_Outline'); line.use_nodes = True; line.use_backface_culling = True\nlb = next(n for n in line.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')\nset_in(lb, ['Base Color'], (" + this.rgb(s.lineColor).map((v) => py(Math.pow(v, 2.2))).join(', ') + ", 1.0))\nob.data.materials.append(line)\nsol = ob.modifiers.new('Outline', 'SOLIDIFY'); sol.thickness = -" + py(d.outline) + '; sol.use_flip_normals = True; sol.material_offset = 1' : '# outline: off',
+        '# --- 조명 ---',
+        "key = bpy.data.objects.new('Key', bpy.data.lights.new('Key', 'SUN')); scene.collection.objects.link(key)",
+        'key.data.energy = ' + py(s.key / 100 * 4) + '; key.data.color = (' + d.kc.map(py).join(', ') + ')',
+        'key.data.angle = math.radians(' + (s.ltype === '에어리어 (Area)' ? 25 : 3) + ')',
+        'key.rotation_euler = (math.radians(' + (90 - s.el) + '), 0, math.radians(' + s.az + '))',
+        "fill = bpy.data.objects.new('Fill', bpy.data.lights.new('Fill', 'SUN')); scene.collection.objects.link(fill)",
+        'fill.data.energy = ' + py(s.fill / 100 * 2) + '; fill.rotation_euler = (math.radians(75), 0, math.radians(' + ((s.az + 150) % 360) + '))',
+        s.rim > 0 ? "rim = bpy.data.objects.new('Rim', bpy.data.lights.new('Rim', 'SUN')); scene.collection.objects.link(rim)\nrim.data.energy = " + py(s.rim / 100 * 3) + '; rim.rotation_euler = (math.radians(50), 0, math.radians(' + ((s.az + 180) % 360) + '))' : '# rim light: off',
+        "world = scene.world or bpy.data.worlds.new('World'); scene.world = world; world.use_nodes = True",
+        "bg = next(n for n in world.node_tree.nodes if n.type == 'BACKGROUND')",
+        "bg.inputs['Color'].default_value = (" + d.bgA.map((v) => py(Math.pow(v, 2.2))).join(', ') + ", 1.0); bg.inputs['Strength'].default_value = " + py(s.amb / 100 * 2),
+        '# --- 카메라 ---',
+        "cam = bpy.data.objects.new('Camera', bpy.data.cameras.new('Camera')); scene.collection.objects.link(cam); scene.camera = cam",
+        'cam.data.lens = ' + s.focal + (d.ortho ? "\ncam.data.type = 'ORTHO'" : ''),
+        'cam.location = (' + bl(d.camPos).map(py).join(', ') + ')',
+        "aim = bpy.data.objects.new('Aim', None); aim.location = (0, 0, " + py(d.H / 2) + '); scene.collection.objects.link(aim)',
+        "trk = cam.constraints.new('TRACK_TO'); trk.target = aim",
+        s.camRoll !== 0 ? '# 카메라 롤(Dutch Angle) ' + s.camRoll + '°: 트랙 후 cam.rotation_euler 롤 추가' : '# camera roll: 0',
+        '# --- 모션 / 타임라인 ---',
+        'scene.frame_start = 1; scene.frame_end = ' + d.frameTotal,
+        s.preset === '턴테이블 (Turntable)'
+          ? "ob.rotation_euler[2] = 0; ob.keyframe_insert('rotation_euler', index=2, frame=1)\nob.rotation_euler[2] = math.radians(360); ob.keyframe_insert('rotation_euler', index=2, frame=" + d.frameTotal + ')'
+          : '# 모션 프리셋: ' + s.preset + ' · 진폭 ' + s.amp + '% · 스쿼시 ' + s.squash + '% · 이징 ' + s.easing + ' → Claude에게 「키프레임으로 만들어줘」',
+        '# 카메라 모션: ' + s.camMove + ' (' + s.camAmt + '%)'
+      ].join('\n');
+    }
+    // 생성형 AI
+    const styleWord = { '로우폴리 (Low-poly)': 'crisp low-poly 3D render, flat-shaded facets', '클레이 (Clay)': 'soft clay render, subtle fingerprints', '비닐 토이 (Vinyl Toy)': 'glossy vinyl designer toy', '미니멀 3D (Minimal)': 'minimal 3D render, clean geometry' }[s.style];
+    const side = s.az < 60 || s.az > 300 ? 'front' : s.az < 180 ? 'right' : 'left';
+    const warm = s.kelvin < 50 ? 'warm' : s.kelvin > 75 ? 'cool' : 'neutral';
+    const lens = s.focal <= 24 ? 'wide-angle ' + s.focal + 'mm lens' : s.focal >= 85 ? 'telephoto ' + s.focal + 'mm lens' : s.focal + 'mm lens';
+    const prompt = [s.subject, styleWord, 'base color ' + s.color, s.rough < 35 ? 'glossy surface' : 'matte surface',
+      warm + ' ' + (s.ltype === '에어리어 (Area)' ? 'soft area light' : 'hard sun light') + ' from the ' + side + ', ' + (s.el > 60 ? 'high' : s.el < 25 ? 'low' : 'mid') + ' angle',
+      s.rim > 30 ? 'rim light' : '', lens, (d.camEl > 30 ? 'high-angle' : d.camEl < 5 ? 'eye-level' : 'slight top-down') + ' view',
+      'plain ' + this.hex(d.bgA) + ' studio background', s.grain > 30 ? 'film grain' : '', 'Buroid studio, absurd and playful'].filter(Boolean).join(', ');
+    return '# Buroid → 생성형 AI 프롬프트\nPrompt: ' + prompt + '\nNegative: ' + s.negative + '\nAspect ratio: ' + s.aspect + '\nSeed: ' + s.seed + '\nGuidance: ' + (s.guide / 10).toFixed(1);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const dark = s.theme === '다크';
+    const glass = s.glass === '켬';
+    const right = s.dock === '오른쪽';
+    const T = dark
+      ? { root: '#111112', panel: glass ? 'rgba(30,30,32,0.42)' : '#1e1e20', line: glass ? 'rgba(255,255,255,0.14)' : '#333336', text: '#f2f2f4', sub: '#a1a1a8', field: glass ? 'rgba(255,255,255,0.08)' : '#2a2a2d', fieldLine: glass ? 'rgba(255,255,255,0.12)' : '#3a3a3d', sel: glass ? 'rgba(255,255,255,0.22)' : '#636366', selText: '#ffffff', primary: '#f5f5f7', primaryText: '#1d1d1f', slider: '#f5f5f7' }
+      : { root: '#e9e8e4', panel: glass ? 'rgba(255,255,255,0.48)' : '#ffffff', line: glass ? 'rgba(255,255,255,0.6)' : '#dddcd6', text: '#141413', sub: '#5e5d58', field: glass ? 'rgba(255,255,255,0.5)' : '#f3f2ee', fieldLine: glass ? 'rgba(20,20,19,0.08)' : '#dddcd6', sel: '#ffffff', selText: '#1d1d1f', primary: '#1d1d1f', primaryText: '#ffffff', slider: '#1d1d1f' };
+    const selOn = 'background: ' + T.sel + '; color: ' + T.selText + '; box-shadow: 0 1px 3px rgba(0,0,0,' + (dark ? '0.35' : '0.14') + ')' + (dark ? ', inset 0 0.5px 0 rgba(255,255,255,0.25)' : '');
+    const segStyle = 'display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 8px; background: ' + T.field;
+    const segFill = segStyle + '; width: 100%; box-sizing: border-box';
+    const seg = (on) => 'min-height: 28px; padding: 0 10px; border-radius: 6px; border: none; font-size: 12px; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; text-align: center; ' + (on ? selOn : 'background: transparent; color: ' + T.text);
+    const btn = 'height: 34px; padding: 0 12px; border: none; border-radius: 8px; font-size: 12px; background: ' + T.field + '; color: ' + T.text;
+    const enStyle = 'font-size: 10px; color: ' + T.sub;
+    const isKo = s.lang === '한국어', isEn = s.lang === 'English';
+    const enClean = (d) => d.en.split(' · ')[0];
+    const noteOf = (d) => d.en.split(' · ')[1] || '';
+    const lab = (d) => isKo ? d.label : isEn ? ({ bgH: 'Background Hue', bgS: 'Background Saturation' }[d.k] || enClean(d)) : (this.MIXK.indexOf(d.k) >= 0 ? d.label : (this.MIXS[d.k] || enClean(d)));
+    const sub = (d) => isKo ? d.en : isEn ? (this.NOTE_EN[noteOf(d)] || '') : noteOf(d);
+    const optLabel = (o) => { if (isKo) return o; const mm = o.match(/^(.*) \((.*)\)$/); if (mm) return mm[2]; return isEn ? (this.OPT_EN[o] || o) : (o === '없음' ? 'None' : o); };
+    const TX = isKo
+      ? { props: '속성', propsSub: 'Properties', resetTab: '탭 초기화', resetAll: '전체 초기화', copy: '코드 복사', copied: '복사됨', copyNeed: '직접 복사 필요', rewind: '처음으로 (Rewind)', play: '재생 (Play)', pause: '일시정지 (Pause)', timeline: '타임라인 (Timeline) · 스크럽하면 일시정지', help: '드래그: 궤도 회전 (Orbit) · Shift+드래그: 화면 이동 (Pan) · 스크롤/핀치: 확대 (Zoom)', glFail: '이 브라우저는 WebGL2를 지원하지 않아 3D 미리보기를 표시할 수 없어', copyFail: '클립보드 접근이 막혀 있어. 아래 글을 선택해서 직접 복사해줘.', settings: '설정', uiTitle: '인터페이스 설정', frame: '프레임', still: '모션 없음 · 정지', changed: '변경: ', none: '변경 사항 없음', hint: '형식 · 대화창에 붙여넣으면 그대로 반영', custom: '사용자 지정 (Custom)', views: ['정면', '우측', '상단', '직교', '원근', '초기화'], ui: ['테마', 'Liquid Glass', '패널 위치', '언어'] }
+      : isEn
+        ? { props: 'Properties', propsSub: '', resetTab: 'Reset Tab', resetAll: 'Reset All', copy: 'Copy Code', copied: 'Copied', copyNeed: 'Copy manually', rewind: 'Rewind', play: 'Play', pause: 'Pause', timeline: 'Timeline · scrubbing pauses playback', help: 'Drag: Orbit · Shift+Drag: Pan · Scroll/Pinch: Zoom', glFail: 'WebGL2 is not available in this browser, so the 3D preview cannot be shown', copyFail: 'Clipboard access is blocked. Select the text below and copy it manually.', settings: 'Settings', uiTitle: 'Interface', frame: 'Frame', still: 'No motion · still', changed: 'Changed: ', none: 'No changes', hint: 'format · paste into the chat to apply', custom: 'Custom', views: ['Front', 'Right', 'Top', 'Ortho', 'Persp', 'Home'], ui: ['Theme', 'Liquid Glass', 'Panel Dock', 'Language'] }
+        : { props: 'Properties', propsSub: '', resetTab: '탭 초기화', resetAll: '전체 초기화', copy: 'Copy Code', copied: 'Copied', copyNeed: '직접 복사 필요', rewind: 'Rewind', play: 'Play', pause: 'Pause', timeline: 'Timeline · 스크럽하면 일시정지', help: '드래그 Orbit · Shift+드래그 Pan · 스크롤/핀치 Zoom', glFail: '이 브라우저는 WebGL2를 지원하지 않아 3D 미리보기를 표시할 수 없어', copyFail: '클립보드 접근이 막혀 있어. 아래 글을 선택해서 직접 복사해줘.', settings: 'Settings', uiTitle: 'Interface', frame: 'Frame', still: '모션 없음 · Still', changed: '변경: ', none: '변경 사항 없음', hint: '형식 · 대화창에 붙여넣으면 그대로 반영', custom: 'Custom', views: ['Front', 'Right', 'Top', 'Ortho', 'Persp', 'Home'], ui: ['Theme', 'Liquid Glass', '패널 위치', 'Language'] };
+
+    // ---- 레이아웃 ----
+    const pw = s.panelW, ph = s.panelH, m = glass ? 12 : 0;
+    const visBox = right ? 'bottom: 0; right: ' + pw + 'px' : 'right: 0; bottom: ' + ph + 'px';
+    const viewStyle = 'position: absolute; overflow: hidden; left: 0; top: 0; background: #1a1a1c; ' + (glass ? 'right: 0; bottom: 0' : visBox);
+    const splitStyle = 'position: absolute; z-index: 5; touch-action: none; display: flex; justify-content: center; align-items: center; ' + (right
+      ? 'top: ' + m + 'px; bottom: ' + m + 'px; width: 12px; right: ' + (pw - 6) + 'px; cursor: ew-resize'
+      : 'left: ' + m + 'px; right: ' + m + 'px; height: 12px; bottom: ' + (ph - 6) + 'px; cursor: ns-resize');
+    const barStyle = 'border-radius: 2px; opacity: ' + (glass ? '0' : '1') + '; background: ' + T.line + '; ' + (right ? 'width: 1px; height: 100%' : 'height: 1px; width: 100%');
+    const glassFx = glass ? '; border-radius: 20px; backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,' + (dark ? '0.16' : '0.7') + '), 0 18px 50px rgba(0,0,0,0.35)' : '';
+    const panelStyle = 'position: absolute; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 18px 18px; color: ' + T.text + '; background: ' + T.panel + glassFx + '; ' + (right
+      ? 'top: ' + m + 'px; bottom: ' + m + 'px; right: ' + m + 'px; width: ' + (pw - m) + 'px'
+      : 'left: ' + m + 'px; right: ' + m + 'px; bottom: ' + m + 'px; height: ' + (ph - m) + 'px');
+
+    // ---- 패널 항목 ----
+    const visible = (d) => d.tab === s.tab && (!d.eng || d.eng === s.engine);
+    const sliders = this.SL.filter(visible).map((d) => ({
+      label: lab(d), en: sub(d), min: d.min, max: d.max, value: s[d.k], readout: d.fmt(s[d.k]),
+      enStyle, valStyle: 'font-size: 11px; font-variant-numeric: tabular-nums; color: ' + T.sub,
+      inputStyle: 'accent-color: ' + T.slider,
+      change: (e) => this.commit({ [d.k]: Number(e.target.value) }, d.k)
+    }));
+    const choices = this.CH.filter(visible).map((d) => ({
+      label: lab(d), en: sub(d), enStyle, segStyle: segFill,
+      opts: d.opts.map((o) => ({ label: optLabel(o), style: seg(s[d.k] === o), pick: () => {
+        this.commit({ [d.k]: o }, null);
+        if (d.k === 'preset' || d.k === 'camMove') {
+          const other = d.k === 'preset' ? s.camMove !== '없음' : s.preset !== '없음 (None)';
+          const on = o !== '없음 (None)' && o !== '없음';
+          this.setState({ playing: on || other, t: on ? 0 : s.t });
+        }
+      } }))
+    }));
+    const texts = this.TXT.filter(visible).map((d) => ({
+      label: lab(d), en: sub(d), enStyle, value: s[d.k],
+      inputStyle: 'height: 32px; box-sizing: border-box; padding: 0 10px; border: none; outline-offset: 0; border-radius: 8px; font-size: 12px; color: ' + T.text + '; background: ' + T.field,
+      change: (e) => this.commit({ [d.k]: e.target.value }, d.k)
+    }));
+    const colorRows = this.COLORS.filter(visible).map((d) => ({
+      label: lab(d), sub: (isKo ? d.en + ' · ' : '') + s[d.k], customLabel: TX.custom, enStyle, hex: s[d.k],
+      chips: this.CHIPS.map(([c, name]) => ({
+        name, pick: () => this.commit({ [d.k]: c }, null),
+        style: 'flex: 1 1 0; min-width: 22px; height: 24px; padding: 0; border-radius: 6px; background: ' + c + '; border: 1px solid ' + (dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.15)') + '; box-shadow: ' + (s[d.k] === c ? '0 0 0 2px ' + T.root + ', 0 0 0 4px ' + T.slider : 'none')
+      })),
+      customStyle: 'flex: 0 0 auto; height: 28px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; border-radius: 7px; font-size: 11px; cursor: pointer; background: ' + (this.CHIPS.some(([c]) => c === s[d.k]) ? T.field : T.sel),
+      pickCustom: (e) => this.commit({ [d.k]: e.target.value }, d.k)
+    }));
+    const ui = [['theme', TX.ui[0], ['다크', '라이트']], ['glass', TX.ui[1], ['켬', '끔']], ['dock', TX.ui[2], ['아래', '오른쪽']], ['lang', TX.ui[3], ['혼합', '한국어', 'English']], ['layout', isKo ? '레이아웃' : 'Layout', ['A', 'B', 'C', 'D', 'E']]];
+    const uiChoices = ui.map(([k, label, opts]) => ({
+      label, segStyle,
+      opts: opts.map((o) => ({ label: k === 'lang' ? (o === '혼합' ? (isEn ? 'Mixed' : '혼합') : o) : k === 'layout' ? o + ' ' + this.LNAMES[o][isKo ? 0 : 1] : optLabel(o), style: seg(s[k] === o), pick: () => this.setState({ [k]: o }) }))
+    }));
+    const tabs = this.TABS.map(([id, ko, enT]) => ({
+      label: isKo ? ko : enT, en: isKo ? enT : '',
+      pick: () => this.setState({ tab: id }),
+      enStyle: (isKo ? 'display: block' : 'display: none') + '; font-size: 9px; opacity: 0.75',
+      style: 'min-height: 38px; padding: 3px 4px; border-radius: 7px; border: none; font-size: 12px; line-height: 1.2; ' + (s.tab === id ? selOn : 'background: transparent; color: ' + T.text)
+    }));
+
+    // ---- 타임라인 / 모션 계산 ----
+    const fps = parseInt(s.fps, 10);
+    const dur = s.dur / 10;
+    const ping = s.dir === '핑퐁 (Ping-Pong)';
+    const hold = s.hold / 100 * dur;
+    const cycle = (ping ? 2 * dur : dur) + hold;
+    const tq = Math.floor(s.t * fps) / fps;
+    const local = (((tq + s.phase / 360 * dur) % cycle) + cycle) % cycle;
+    let pr = 0;
+    if (ping) pr = local < dur ? local / dur : local < 2 * dur ? 1 - (local - dur) / dur : 0;
+    else pr = local < dur ? local / dur : 0;
+    if (s.dir === '역방향 (Reverse)' && local < dur) pr = 1 - pr;
+    const ease = s.easing === 'Linear' ? pr : s.easing === 'Ease In' ? pr * pr : s.easing === 'Ease Out' ? 1 - (1 - pr) * (1 - pr) : pr < 0.5 ? 2 * pr * pr : 1 - 2 * (1 - pr) * (1 - pr);
+    const u = ease + (s.over / 100) * 0.12 * Math.sin(2 * Math.PI * ease);
+    const A = s.amp / 100, SQ = s.squash / 100, TAU = Math.PI * 2;
+    let ty = 0, roll = 0, spin = 0, sqx = 1, sqy = 1;
+    const preset = s.preset;
+    if (preset === '흔들기 (Wobble)') { roll = A * 14 * Math.sin(TAU * u); ty = -A * 10 * Math.abs(Math.sin(TAU * u)); }
+    else if (preset === '바운스 (Bounce)') {
+      const hgt = Math.sin(Math.PI * Math.min(1, Math.max(0, u)));
+      ty = -A * 110 * hgt;
+      const contact = Math.max(0, 1 - hgt / 0.22);
+      sqy = contact > 0 ? 1 - SQ * 0.32 * contact : 1 + SQ * 0.16 * Math.abs(Math.cos(Math.PI * u));
+      sqx = 1 / Math.sqrt(sqy);
+    }
+    else if (preset === '턴테이블 (Turntable)') { spin = 360 * u; }
+    else if (preset === '호흡 (Breathe)') { const b = (1 - Math.cos(TAU * u)) / 2; sqy = 1 + A * 0.12 * b; sqx = 1 + A * 0.12 * b * (1 - SQ * 0.6); }
+    else if (preset === '플로트 (Float)') { ty = -A * 26 * (1 - Math.cos(TAU * u)) / 2 - 6 * A; roll = A * 4 * Math.sin(TAU * u); }
+    const animOn = preset !== '없음 (None)';
+    if (animOn && s.follow > 0) roll += (s.follow / 100) * 9 * Math.sin(TAU * 2 * pr) * Math.exp(-3 * pr);
+    if (animOn && s.wigA > 0) {
+      const wf = s.wigF / 2, ws = s.wigA / 100;
+      ty += -ws * 6 * (Math.sin(TAU * wf * tq) * 0.6 + Math.sin(TAU * wf * 1.7 * tq + 1.3) * 0.4);
+      roll += ws * 5 * (Math.sin(TAU * wf * 1.3 * tq + 0.7) * 0.6 + Math.sin(TAU * wf * 2.3 * tq) * 0.4);
+    }
+    const camOn = s.camMove !== '없음';
+    const frameNo = Math.floor(local * fps) + 1, frameTotal = Math.max(1, Math.round(cycle * fps));
+
+    // ---- 카메라 (사용자 시점 + 카메라 모션) ----
+    const ca = s.camAmt / 100;
+    let camAz = -s.yaw, camEl = -s.pitch, dist = 8 / s.zoom;
+    if (s.camMove === '오빗 (Orbit)') camAz += tq * ca * 40;
+    else if (s.camMove === '돌리 인 (Dolly In)') dist *= 1 - ca * 0.4 * (0.5 - 0.5 * Math.cos(TAU * tq / (dur * 2)));
+    else if (s.camMove === '크레인 (Crane)') camEl += ca * 25 * Math.sin(TAU * tq / (dur * 2));
+    else if (s.camMove === '핸드헬드 (Handheld)') { camAz += ca * 1.6 * (Math.sin(tq * 2.1) + 0.5 * Math.sin(tq * 5.3)); camEl += ca * 1.2 * (Math.sin(tq * 1.7 + 1) + 0.5 * Math.sin(tq * 4.1)); }
+    camEl = Math.max(-89.9, Math.min(89.9, camEl));
+
+    // ---- 오브젝트 / 조명 값 ----
+    const base = s.scale / 100;
+    const W = base * s.sx / 100, H = base * s.sz / 100, D = base * s.sy / 100;
+    const rad = Math.PI / 180;
+    const dirOf = (azd, eld) => [Math.cos(eld * rad) * Math.sin(azd * rad), Math.sin(eld * rad), Math.cos(eld * rad) * Math.cos(azd * rad)];
+    const Lk = dirOf(s.az, s.el), Lf = dirOf(s.az + 150, 15);
+    const hsl0 = this.toHsl(this.rgb(s.color));
+    const albedo = this.fromHsl([hsl0[0], Math.min(1, hsl0[1] * s.sat / 100), Math.min(1, hsl0[2] * s.val / 100)]);
+    const kc = this.kelvin(s.kelvin * 100);
+    const bgL = 4 + s.bgV * 0.82;
+    const bgA = this.fromHsl([s.bgH / 360, s.bgS / 100, Math.min(1, (bgL + 6) / 100)]);
+    const bgB = this.fromHsl([s.bgH / 360, s.bgS / 100, Math.max(0, (bgL - 6) / 100)]);
+    const lenF = (s.shOff / 100) * H * 0.55 * (1 - s.el / 95);
+    const hl = Math.hypot(Lk[0], Lk[2]) || 1;
+    const shScale = Math.max(0.4, 1 + ty / 260);
+    const fovDeg = 2 * Math.atan(12 / s.focal) / rad;
+    const camPos = [Math.cos(camEl * rad) * Math.sin(camAz * rad) * dist, H / 2 + Math.sin(camEl * rad) * dist, Math.cos(camEl * rad) * Math.cos(camAz * rad) * dist];
+    this.gp = {
+      W, H, D, rotX: s.rotX, rotY: s.rotY, rotZ: s.rotZ,
+      ty: -ty / 150, roll, spin, sqx, sqy,
+      outline: s.outline * 0.006, lineColor: this.rgb(s.lineColor),
+      albedo, Lk, Lf, kc,
+      key: s.key / 100 * 1.3, fill: s.fill / 100, rim: s.rim / 100, amb: s.amb / 100, hemi: s.hemi / 100,
+      spec: s.spec / 100, shin: 2 + Math.pow(1 - s.rough / 100, 2) * 140, coat: s.coat / 100,
+      expo: Math.pow(2, s.ev / 10), area: s.ltype === '에어리어 (Area)' ? 1 : 0,
+      vt: s.vt === 'Standard' ? 0 : s.vt === 'Filmic' ? 1 : 2, unlit: s.shading === '언릿 (Unlit)' ? 1 : 0,
+      feat: { W, H, eye: s.eye, eyeGap: s.eyeGap, eyeY: s.eyeY, mouthW: s.mouthW, mouthT: s.mouthT, cheek: s.cheek, mood: s.mood, color: s.faceColor },
+      camAz, camEl, dist, focal: s.focal, camRoll: s.camRoll, ortho: s.proj === '직교', px: s.px, py: s.py,
+      shiftX: glass && right ? -pw / Math.max(1, (this.canvas && this.canvas.clientWidth) || 760) : 0,
+      shiftY: glass && !right ? ph / Math.max(1, (this.canvas && this.canvas.clientHeight) || 960) : 0,
+      bgA, bgB, noise: s.noise / 100, warp: s.warp / 100, flow: s.flow / 100, grain: s.grain / 100, vig: s.vig / 100,
+      bgAnim: (s.noise > 0 || s.grain > 0) && (s.flow > 0 || s.grain > 0),
+      grid: s.grid === '표시' ? 1 : 0, gridCol: bgL > 55 ? [0.1, 0.1, 0.1] : [1, 1, 1],
+      shC: [-Lk[0] / hl * lenF, -Lk[2] / hl * lenF], shR: [W * 0.72 * shScale, D * 0.72 * shScale],
+      shSoft: 0.08 + s.shSoft / 100 * 0.45, shOp: s.shOp / 100 * 0.8 * shScale,
+      dpr: s.dpr === '1x' ? 1 : 2
+    };
+    this.dirty = true;
+
+
+    // ---- 레이아웃 (시각적 위계 5종) ----
+    const LY = s.layout, fl = T.fieldLine;
+    const valBase = 'font-size: 11px; font-variant-numeric: tabular-nums; color: ' + T.sub;
+    const rng = (v, lo, hi) => { const pc = Math.max(0, Math.min(100, (v - lo) / ((hi - lo) || 1) * 100)).toFixed(1); return 'color: ' + T.slider + '; background: linear-gradient(to right, ' + T.slider + ' 0%, ' + T.slider + ' ' + pc + '%, ' + (dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.14)') + ' ' + pc + '%, ' + (dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.14)') + ' 100%) center / 100% 4px no-repeat; border-radius: 2px'; };
+    const slStyle = (i, x) => {
+      if (LY === 'C') return { itemStyle: 'display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 64px; align-items: center; column-gap: 12px; min-height: 30px; border-bottom: 1px solid ' + fl, headStyle: 'display: contents', nameStyle: 'order: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis', valStyle: valBase + '; order: 2; text-align: right', inputStyle: rng(x.value, x.min, x.max) + '; order: 1' };
+      if (LY === 'D' && i < 2) return { itemStyle: 'grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: ' + T.field, headStyle: 'display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px', nameStyle: '', valStyle: 'font-size: 20px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: ' + T.text, inputStyle: rng(x.value, x.min, x.max) };
+      return { itemStyle: 'display: flex; flex-direction: column; gap: 1px', headStyle: 'display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px', nameStyle: '', valStyle: valBase, inputStyle: rng(x.value, x.min, x.max) };
+    };
+    const chStyle = () => LY === 'C'
+      ? { itemStyle: 'display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 5px 0; border-bottom: 1px solid ' + fl, headStyle: 'font-size: 12px' }
+      : { itemStyle: 'display: flex; flex-direction: column; gap: 5px', headStyle: 'font-size: 12px' };
+    const gridOf = (min) => 'display: grid; grid-template-columns: repeat(auto-fill, minmax(' + min + 'px, 1fr)); column-gap: 22px; row-gap: 8px';
+    const LAY = {
+      titleStyle: LY === 'D' ? 'font-size: 18px; letter-spacing: -0.02em' : 'font-size: 14px; letter-spacing: -0.01em',
+      bodyStyle: LY === 'B' ? 'display: flex; gap: 14px; align-items: flex-start' : 'display: flex; flex-direction: column; gap: 12px',
+      contentStyle: 'display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0',
+      cardStyle: LY === 'E' ? 'display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px; background: ' + T.field : 'display: flex; flex-direction: column; gap: 12px',
+      cardTitles: LY === 'E',
+      cardTitle: 'font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: ' + T.sub,
+      txOptions: isKo ? '옵션' : 'Options', txParams: isKo ? '파라미터' : 'Parameters',
+      sliderGrid: LY === 'C' ? 'display: flex; flex-direction: column' : LY === 'D' ? 'display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 8px' : gridOf(LY === 'B' ? 160 : LY === 'E' ? 180 : 190),
+      choiceGrid: LY === 'C' ? 'display: flex; flex-direction: column' : 'display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); column-gap: 22px; row-gap: 10px',
+      actionsTop: LY !== 'D', actionsBottom: LY === 'D',
+      stickyActions: 'position: sticky; bottom: -18px; z-index: 5; margin: 0 -18px -18px; padding: 12px 18px 18px; display: flex; gap: 6px; background: ' + (dark ? 'rgba(30,30,32,0.92)' : 'rgba(255,255,255,0.92)') + '; border-top: 1px solid ' + fl + '; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)'
+    };
+    const tabExtra = (on) => LY === 'B'
+      ? '; display: block; width: 100%; text-align: left; min-height: 34px; padding: 6px 10px'
+      : LY === 'C' ? '; background: transparent; box-shadow: none; border-radius: 0; min-height: 34px; padding: 4px 10px; border-bottom: 2px solid ' + (on ? T.text : 'transparent') + '; color: ' + (on ? T.text : T.sub) : '';
+    const tabWrapLY = LY === 'B'
+      ? 'display: flex; flex-direction: column; gap: 2px; width: 116px; flex-shrink: 0; padding: 3px; border-radius: 10px; background: ' + T.field
+      : LY === 'C' ? 'display: flex; flex-wrap: wrap; border-bottom: 1px solid ' + fl : null;
+    // ---- 화면 위 표시 ----
+    const near = (a, b) => Math.abs(a - b) < 0.5;
+    const yawN = ((s.yaw % 360) + 540) % 360 - 180;
+    const ortho = s.proj === '직교';
+    const vbs = [['front', TX.views[0], { yaw: 0, pitch: 0 }], ['right', TX.views[1], { yaw: -90, pitch: 0 }], ['top', TX.views[2], { yaw: 0, pitch: -89.9 }], ['proj', ortho ? TX.views[4] : TX.views[3], { proj: ortho ? '원근' : '직교' }], ['home', TX.views[5], Object.assign({}, this.CAM)]];
+    const activeView = near(s.pitch, 0) && near(yawN, 0) ? 'front' : near(s.pitch, 0) && near(yawN, -90) ? 'right' : near(s.pitch, -89.9) ? 'top' : '';
+    const viewBtns = vbs.map(([vid, label, c]) => ({ label, pick: () => this.setState(c), style: 'height: 18px; padding: 0 6px; border: none; border-radius: 5px; font-size: 10px; line-height: 1; color: rgba(255,255,255,0.9); background: ' + (vid === activeView ? 'rgba(255,255,255,0.28)' : 'rgba(40,40,44,0.6)') }));
+    const hudInk = 'color: rgba(' + (bgL > 55 ? '20,20,19' : '255,255,255');
+    const hudShadow = bgL > 55 ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.5)';
+    const ar = { '1:1': '1 / 1', '4:5': '4 / 5', '9:16': '9 / 16', '16:9': '16 / 9' }[s.safe];
+
+    // ---- 변경 내역 / 내보내기 ----
+    const changed = [];
+    [this.COLORS, this.SL, this.CH, this.TXT].forEach((list) => list.forEach((d) => {
+      if (s[d.k] !== d.def) changed.push(lab(d) + ' ' + (d.fmt ? d.fmt(s[d.k]) : d.opts ? optLabel(s[d.k]) : s[d.k]));
+    }));
+    const exp = { W, H, D, albedo, albedoLin: albedo.map((v) => Math.pow(v, 2.2)), kc, Lk, Lf, bgA, bgB, expo: Math.pow(2, s.ev / 10), ortho, fovDeg, camPos, camEl, outline: s.outline * 0.006, frameTotal };
+    const shortEng = { 'three.js': 'three.js', '셰이더 (GLSL)': 'GLSL', 'Blender': 'Blender', '생성형 AI': 'AI 프롬프트' }[s.engine];
+    const copyText = this.exportCode(s, exp) + '\n\n/* 전체 값 (JSON) */\n' + JSON.stringify(this.params());
+    const gz = (x, y, z, c) => 'position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: ' + c + '; color: #111; font-size: 10px; line-height: 16px; text-align: center; transform: translate3d(' + x + 'px, ' + y + 'px, ' + z + 'px) rotateY(' + (-s.yaw) + 'deg) rotateX(' + (-s.pitch) + 'deg)';
+    const zoomTo = (z) => Math.max(0.25, Math.min(4, z));
+
+    return {
+      rootStyle: 'position: relative; width: 100%; height: 100vh; min-height: 620px; overflow: hidden; font-family: Helvetica, \'Apple SD Gothic Neo\', \'Nanum Gothic\', sans-serif; background: ' + T.root + '; color: ' + T.text,
+      viewStyle,
+      hudFrame: 'position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; ' + visBox,
+      layerStyle: 'position: absolute; inset: 0; touch-action: none; cursor: ' + (this.drag && this.drag.type !== 'split' ? 'grabbing' : 'grab'),
+      setCanvas: (el) => { if (el) this.canvas = el; },
+      glFail: s.glFail,
+      showGuide: !!ar,
+      guideStyle: 'position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 88%; max-width: 92%; aspect-ratio: ' + (ar || '1 / 1') + '; border: 1px solid rgba(255,255,255,0.55); box-shadow: 0 0 0 9999px rgba(0,0,0,0.42)',
+      viewBtns,
+      gizmoStyle: 'position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(' + (-camEl) + 'deg) rotateY(' + (-camAz) + 'deg)',
+      gzX: gz(33, 0, 0, '#e5484d'), gzY: gz(0, 0, -33, '#6ebe46'), gzZ: gz(0, -33, 0, '#3d8bff'),
+      showTitle: s.title === '표시',
+      hudB: hudInk + ', 0.72); text-shadow: 0 1px 2px ' + hudShadow,
+      hudC: hudInk + ', 0.9)',
+      hudLogo: hudInk + ', 0.5)',
+
+      vDown: (e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        this.drag = { type: e.shiftKey || e.button === 1 ? 'pan' : 'orbit', x: e.clientX, y: e.clientY, yaw: s.yaw, pitch: s.pitch, px: s.px, py: s.py };
+        this.forceUpdate();
+      },
+      vMove: (e) => {
+        const d = this.drag;
+        if (!d || d.type === 'split') return;
+        const dx = e.clientX - d.x, dy = e.clientY - d.y;
+        if (d.type === 'pan') this.setState({ px: d.px + dx, py: d.py + dy });
+        else this.setState({ yaw: d.yaw + dx * 0.4, pitch: Math.max(-89.9, Math.min(89.9, d.pitch - dy * 0.4)) });
+      },
+      vUp: (e) => { try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (x) {} this.drag = null; this.forceUpdate(); },
+      vWheel: (e) => { this.setState({ zoom: zoomTo(this.state.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))) }); },
+
+      splitStyle, barStyle,
+      sDown: (e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        this.drag = { type: 'split', rect: e.currentTarget.parentElement.getBoundingClientRect() };
+      },
+      sMove: (e) => {
+        const d = this.drag;
+        if (!d || d.type !== 'split') return;
+        const r = d.rect;
+        if (right) this.setState({ panelW: Math.round(Math.max(300, Math.min(r.width - 320, r.right - e.clientX))) });
+        else this.setState({ panelH: Math.round(Math.max(200, Math.min(r.height - 200, r.bottom - e.clientY))) });
+      },
+      sUp: (e) => { try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (x) {} this.drag = null; },
+
+      panelStyle,
+      subColor: 'color: ' + T.sub,
+      btn, btnSmall: btn.replace('height: 34px', 'height: 30px'),
+      copyBtn: 'height: 30px; padding: 0 10px; border: none; border-radius: 6px; background: transparent; font-size: 12px; white-space: nowrap; color: ' + T.text,
+      btnPrimary: 'height: 34px; padding: 0 14px; border-radius: 8px; border: none; font-size: 12px; color: ' + T.primaryText + '; background: ' + T.primary,
+      iconBtn: 'width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 6px; background: transparent; color: ' + T.text,
+      noUndo: this.past.length === 0, noRedo: this.future.length === 0,
+      undo: () => this.undo(), redo: () => this.redo(),
+      uiOpen: s.uiOpen, uiTitle: TX.uiTitle, txSettings: TX.settings,
+      gearBtn: 'width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 6px; color: ' + T.text + '; background: ' + (s.uiOpen ? T.sel : 'transparent'),
+      popStyle: 'position: absolute; z-index: 30; ' + (right ? 'top: ' + (m + 50) + 'px; right: ' + (m + 14) + 'px' : 'bottom: ' + (ph + 8) + 'px; right: ' + (m + 14) + 'px') + '; width: 360px; max-width: calc(100% - 28px); max-height: calc(100% - 24px); overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; color: ' + T.text + '; background: ' + (dark ? 'rgba(38,38,42,0.94)' : 'rgba(255,255,255,0.96)') + '; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 12px 36px rgba(0,0,0,0.35)',
+      txProps: TX.props, txPropsSub: TX.propsSub, txResetTab: TX.resetTab, txResetAll: TX.resetAll, txRewind: TX.rewind, txTimeline: TX.timeline, txHelp: TX.help, txGlFail: TX.glFail, txCopyFail: TX.copyFail,
+      toggleUi: () => this.setState({ uiOpen: !s.uiOpen }),
+      uiChoices,
+      tabWrap: tabWrapLY || 'display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 2px; padding: 3px; border-radius: 10px; background: ' + T.field,
+      tabs: tabs.map((t, i) => Object.assign(t, { style: t.style + tabExtra(this.TABS[i][0] === s.tab) })),
+      sliders: sliders.map((x, i) => Object.assign(x, slStyle(i, x))),
+      choices: choices.map((x) => Object.assign(x, chStyle())),
+      colorRows: colorRows.map((x) => Object.assign(x, LY === 'C'
+        ? { itemStyle: 'display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 5px 0; border-bottom: 1px solid ' + T.fieldLine, rowStyle: 'display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%' }
+        : { itemStyle: 'display: flex; flex-direction: column; gap: 6px', rowStyle: 'display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%' })),
+      texts,
+      hasOpts: colorRows.length + choices.length > 0, hasParams: sliders.length + texts.length > 0,
+      btnPrimaryBig: 'height: 40px; flex: 1; padding: 0 14px; border-radius: 9px; border: none; font-size: 13px; color: ' + T.primaryText + '; background: ' + T.primary,
+      ...LAY,
+      tabNote: !!this.NOTES[s.tab], tabNoteText: (isEn ? this.NOTES_EN[s.tab] : this.NOTES[s.tab]) || '',
+      noteStyle: 'font-size: 11px; line-height: 1.5; color: ' + T.sub,
+
+      isTime: s.tab === 'time',
+      transportStyle: 'display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: ' + T.field,
+      playLabel: s.playing ? TX.pause : TX.play,
+      playStyle: 'height: 30px; padding: 0 12px; border-radius: 8px; border: none; font-size: 12px; color: ' + T.primaryText + '; background: ' + T.primary,
+      play: () => this.setState({ playing: !s.playing, preset: !animOn && !camOn && !s.playing ? '흔들기 (Wobble)' : s.preset }),
+      rewind: () => this.setState({ t: 0 }),
+      frameInfo: animOn || camOn ? TX.frame + ' ' + frameNo + ' / ' + frameTotal + ' · ' + fps + ' fps' : TX.still,
+      timeline: Math.round(local / cycle * 1000),
+      accentInput: rng(Math.round(local / cycle * 1000), 0, 1000),
+      scrub: (e) => this.setState({ playing: false, t: Number(e.target.value) / 1000 * cycle - s.phase / 360 * dur }),
+
+      summaryStyle: 'font-size: 11px; line-height: 1.55; padding: 9px 11px; border-radius: 9px; color: ' + T.sub + '; background: ' + T.field,
+      summaryText: 'color: ' + T.text,
+      exportHint: TX.copy + ' → ' + optLabel(s.engine) + ' ' + TX.hint,
+      summary: changed.length ? TX.changed + changed.join(' · ') : TX.none,
+      copyLabel: s.copied === 'fail' ? TX.copyNeed : s.copied ? TX.copied : TX.copy,
+      engineLabel: shortEng === 'AI 프롬프트' ? (isEn ? 'Generative AI' : '생성형 AI') : shortEng,
+      copyFailed: s.copied === 'fail',
+      copyBox: 'margin-top: 4px; max-height: 140px; overflow: auto; white-space: pre; font-family: Helvetica, "Apple SD Gothic Neo", "Nanum Gothic", sans-serif; font-size: 10px; user-select: all; padding: 8px; border-radius: 6px; color: ' + T.text + '; background: ' + T.panel,
+      copyText,
+      reset: () => this.commit(Object.assign({}, this.defaults), null),
+      resetTab: () => {
+        const next = {};
+        [this.SL, this.CH, this.TXT, this.COLORS].forEach((list) => list.forEach((d) => { if (visible(d) && d.k !== 'engine') next[d.k] = d.def; }));
+        this.commit(next, null);
+      },
+      copy: () => {
+        const done = () => this.setState({ copied: true });
+        const fail = () => this.setState({ copied: 'fail' });
+        try { navigator.clipboard.writeText(copyText).then(done, fail); } catch (x) { fail(); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
